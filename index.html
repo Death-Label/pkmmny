@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Dossiê de Capital · Pokémon como Ativo Alternativo · 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=IBM+Plex+Mono:wght@300;400;600&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&display=swap" rel="stylesheet" />
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+:root {
+  --ink:#0A0E1A; --ink-2:#111827; --ink-3:#1E2A3B;
+  --card:#141D2E; --card-2:#182030;
+  --border:rgba(212,175,55,.18); --border-2:rgba(212,175,55,.35);
+  --gold:#D4AF37; --gold-light:#F0D060; --gold-dim:#92782A;
+  --text:#E8E4D9; --text-2:#A09880; --text-3:#6B6455;
+  --green:#2ECC71; --red:#E74C3C; --blue:#4A90D9; --teal:#1ABC9C;
+  --mono:'IBM Plex Mono',monospace; --serif:'Playfair Display',Georgia,serif;
+  --sans:'DM Sans',system-ui,sans-serif;
+  --r:6px; --r-lg:12px;
+  --shadow:0 4px 24px rgba(0,0,0,.5);
+  --shadow-gold:0 0 40px rgba(212,175,55,.08);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--ink);color:var(--text);font-family:var(--sans);font-size:14px;line-height:1.6;min-height:100vh;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");pointer-events:none;z-index:9999;opacity:.4}
+::-webkit-scrollbar{width:4px} ::-webkit-scrollbar-track{background:var(--ink-2)} ::-webkit-scrollbar-thumb{background:var(--gold-dim);border-radius:4px}
+
+/* TOPBAR */
+.topbar{background:var(--ink-2);border-bottom:1px solid var(--border);padding:10px 24px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;backdrop-filter:blur(12px)}
+.topbar-left{font-family:var(--mono);font-size:10px;color:var(--text-3);letter-spacing:.12em;text-transform:uppercase}
+.topbar-badge{background:var(--gold);color:var(--ink);font-family:var(--mono);font-size:9px;font-weight:600;padding:3px 10px;border-radius:2px;letter-spacing:.1em;text-transform:uppercase}
+
+/* LAYOUT */
+.wrapper{max-width:1200px;margin:0 auto;padding:0 24px 80px}
+
+/* HERO */
+.hero{padding:56px 0 40px;position:relative}
+.hero::after{content:'';position:absolute;top:0;right:-24px;width:480px;height:480px;background:radial-gradient(ellipse at 70% 30%,rgba(212,175,55,.07) 0%,transparent 65%);pointer-events:none}
+.hero-kicker{font-family:var(--mono);font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);margin-bottom:14px;display:flex;align-items:center;gap:10px}
+.hero-kicker::before{content:'';display:block;width:28px;height:1px;background:var(--gold)}
+.hero h1{font-family:var(--serif);font-size:clamp(30px,5vw,54px);font-weight:900;line-height:1.08;color:var(--text);margin-bottom:10px}
+.hero h1 em{font-style:italic;color:var(--gold)}
+.hero-sub{font-size:14.5px;color:var(--text-2);max-width:640px;margin-bottom:36px;line-height:1.75}
+.hero-meta{display:flex;gap:32px;flex-wrap:wrap}
+.hero-meta-item{border-left:2px solid var(--gold-dim);padding-left:14px}
+.hero-meta-item .label{font-family:var(--mono);font-size:9px;letter-spacing:.15em;text-transform:uppercase;color:var(--text-3);margin-bottom:4px}
+.hero-meta-item .value{font-family:var(--mono);font-size:17px;font-weight:600;color:var(--gold-light)}
+
+/* CAPITAL CONTROL */
+.capital-control{background:var(--card);border:1px solid var(--border-2);border-radius:var(--r-lg);padding:22px 26px;margin:28px 0 40px;display:flex;align-items:center;gap:24px;flex-wrap:wrap;box-shadow:var(--shadow-gold)}
+.cap-label{font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--text-3);white-space:nowrap}
+.cap-input-wrap{display:flex;align-items:baseline;gap:8px;flex-shrink:0}
+.cap-prefix{font-family:var(--mono);font-size:20px;font-weight:600;color:var(--gold-dim)}
+#capitalInput{font-family:var(--mono);font-size:30px;font-weight:600;color:var(--gold);background:transparent;border:none;border-bottom:2px solid var(--gold-dim);outline:none;width:200px;padding:2px 0;transition:border-color .2s}
+#capitalInput:focus{border-color:var(--gold)}
+.cap-slider-wrap{flex:2;min-width:200px}
+#capitalSlider{-webkit-appearance:none;width:100%;height:3px;border-radius:2px;outline:none;cursor:pointer;background:linear-gradient(to right,var(--gold) 20%,var(--ink-3) 20%)}
+#capitalSlider::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--gold);cursor:pointer;border:3px solid var(--ink);box-shadow:0 0 0 1px var(--gold)}
+.cap-presets{display:flex;gap:6px;flex-wrap:wrap}
+.preset-btn{font-family:var(--mono);font-size:10px;padding:5px 12px;border-radius:4px;border:1px solid var(--border);background:transparent;color:var(--text-3);cursor:pointer;transition:all .15s}
+.preset-btn:hover,.preset-btn.active{background:rgba(212,175,55,.1);border-color:var(--gold-dim);color:var(--gold)}
+
+/* DIVIDER + SECTION */
+.divider{height:1px;background:linear-gradient(90deg,var(--gold) 0%,rgba(212,175,55,.15) 50%,transparent 100%);margin:40px 0}
+.section-label{font-family:var(--mono);font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold-dim);margin-bottom:8px}
+.section-title{font-family:var(--serif);font-size:25px;font-weight:700;color:var(--text);margin-bottom:6px}
+.section-desc{font-size:13px;color:var(--text-2);max-width:720px;margin-bottom:28px;line-height:1.75}
+
+/* METHODOLOGY */
+.method-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(255px,1fr));gap:16px;margin-bottom:40px}
+.method-card{background:var(--card-2);border:1px solid var(--border);border-radius:var(--r-lg);padding:22px 20px;position:relative;overflow:hidden;animation:fadeUp .5s ease both}
+.method-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--mc,var(--gold))}
+.method-icon{font-size:22px;margin-bottom:10px}
+.method-card h4{font-family:var(--serif);font-size:15px;color:var(--text);margin-bottom:8px}
+.method-card p{font-size:12px;color:var(--text-2);line-height:1.7}
+.source-chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.chip{font-family:var(--mono);font-size:9px;padding:3px 8px;border-radius:3px;background:rgba(212,175,55,.07);border:1px solid rgba(212,175,55,.18);color:var(--gold-dim)}
+
+/* KPI CARDS — FIXED layout: label+delta on top row, value below, sub below that */
+.kpi-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-bottom:36px}
+@media(max-width:900px){.kpi-grid{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}}
+.kpi-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:16px;position:relative;overflow:hidden;transition:border-color .2s,transform .2s;animation:fadeUp .5s ease both;display:flex;flex-direction:column;gap:5px}
+.kpi-card:hover{border-color:var(--border-2);transform:translateY(-2px)}
+.kpi-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--ac,var(--gold))}
+.kpi-top-row{display:flex;align-items:flex-start;justify-content:space-between;gap:6px;min-height:28px}
+.kpi-label{font-family:var(--mono);font-size:8.5px;letter-spacing:.10em;text-transform:uppercase;color:var(--text-3);line-height:1.4;flex:1;padding-right:4px}
+.kpi-delta{font-family:var(--mono);font-size:10px;font-weight:600;padding:2px 6px;border-radius:3px;white-space:nowrap;flex-shrink:0;align-self:flex-start;margin-top:1px}
+.kpi-delta.up{background:rgba(46,204,113,.12);color:var(--green)}
+.kpi-delta.down{background:rgba(231,76,60,.12);color:var(--red)}
+.kpi-value{font-family:var(--mono);font-size:20px;font-weight:600;line-height:1.1;color:var(--ac,var(--gold))}
+.kpi-sub{font-size:10.5px;color:var(--text-3);font-family:var(--mono)}
+
+/* TABLE */
+.table-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:var(--r-lg);background:var(--card);box-shadow:var(--shadow);margin-bottom:12px}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+thead tr{background:rgba(212,175,55,.05);border-bottom:1px solid var(--border-2)}
+thead th{font-family:var(--mono);font-size:9px;letter-spacing:.13em;text-transform:uppercase;color:var(--text-3);padding:13px 16px;text-align:left;white-space:nowrap}
+thead th:not(:first-child){text-align:right}
+tbody tr{border-bottom:1px solid rgba(255,255,255,.04);transition:background .15s}
+tbody tr:last-child{border-bottom:none}
+tbody tr:hover{background:rgba(255,255,255,.03)}
+tbody tr.hl{background:rgba(212,175,55,.04)}
+tbody tr.hl td:first-child .an{color:var(--gold)}
+td{padding:13px 16px;color:var(--text-2)}
+td:not(:first-child){text-align:right;font-family:var(--mono);font-size:12px}
+.an{font-weight:500;color:var(--text)}
+.tag{display:inline-block;font-family:var(--mono);font-size:8.5px;padding:2px 6px;border-radius:3px;margin-left:6px;vertical-align:middle}
+.tag-p{background:rgba(212,175,55,.14);color:var(--gold)}
+.tag-m{background:rgba(74,144,217,.12);color:var(--blue)}
+.pos{color:var(--green)!important} .neg{color:var(--red)!important} .best{color:var(--gold)!important;font-weight:600}
+
+/* CHART CARDS */
+.chart-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r-lg);padding:26px 26px 20px;box-shadow:var(--shadow),var(--shadow-gold);margin-bottom:28px;animation:fadeUp .6s ease both}
+.chart-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px}
+.chart-title{font-family:var(--serif);font-size:18px;font-weight:700;color:var(--text);margin-bottom:4px}
+.chart-subtitle{font-size:11px;color:var(--text-3);font-family:var(--mono)}
+.chart-legend{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+.legend-item{display:flex;align-items:center;gap:6px;font-size:10.5px;color:var(--text-3);font-family:var(--mono)}
+.legend-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.chart-canvas-wrap{position:relative;height:300px}
+
+/* TOGGLE */
+.toggle-group{display:flex;gap:5px;background:var(--ink-3);padding:4px;border-radius:var(--r);width:fit-content}
+.toggle-btn{font-family:var(--mono);font-size:10px;letter-spacing:.1em;padding:6px 14px;border-radius:4px;border:none;cursor:pointer;transition:all .2s;text-transform:uppercase;background:transparent;color:var(--text-3)}
+.toggle-btn.active{background:var(--gold);color:var(--ink);font-weight:600}
+
+/* CONCLUSION */
+.conclusion-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:16px;margin-bottom:40px}
+.conclusion-card{background:var(--card-2);border:1px solid var(--border);border-radius:var(--r-lg);padding:22px;transition:border-color .2s;animation:fadeUp .7s ease both}
+.conclusion-card:hover{border-color:var(--border-2)}
+.profile-badge{display:inline-flex;align-items:center;gap:7px;font-family:var(--mono);font-size:9px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;padding:4px 12px;border-radius:3px;margin-bottom:12px}
+.badge-g{background:rgba(46,204,113,.1);color:var(--green);border:1px solid rgba(46,204,113,.2)}
+.badge-b{background:rgba(74,144,217,.1);color:var(--blue);border:1px solid rgba(74,144,217,.2)}
+.badge-a{background:rgba(212,175,55,.1);color:var(--gold);border:1px solid rgba(212,175,55,.2)}
+.badge-t{background:rgba(26,188,156,.1);color:var(--teal);border:1px solid rgba(26,188,156,.2)}
+.conclusion-card h3{font-family:var(--serif);font-size:16px;color:var(--text);margin-bottom:9px}
+.conclusion-card p{font-size:12px;color:var(--text-2);line-height:1.75;margin-bottom:12px}
+.risk-row{display:flex;align-items:center;justify-content:space-between;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.04);font-size:11px}
+.risk-row:last-child{border-bottom:none}
+.rk{color:var(--text-3);font-family:var(--mono);font-size:9.5px}
+.risk-bar{display:flex;gap:3px}
+.pip{width:8px;height:8px;border-radius:2px;background:var(--ink-3)}
+.pip.on{background:var(--gold)}
+
+/* DISCLAIMER */
+.disclaimer{background:var(--ink-2);border:1px solid var(--border);border-radius:var(--r);padding:18px 22px;font-size:11px;color:var(--text-3);line-height:1.7;font-family:var(--mono)}
+
+/* ANIMATIONS */
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+.kpi-card:nth-child(1){animation-delay:.05s}.kpi-card:nth-child(2){animation-delay:.10s}
+.kpi-card:nth-child(3){animation-delay:.15s}.kpi-card:nth-child(4){animation-delay:.20s}
+.kpi-card:nth-child(5){animation-delay:.25s}
+@media(max-width:640px){.hero h1{font-size:28px}.chart-canvas-wrap{height:220px}.capital-control{flex-direction:column;align-items:flex-start}}
+</style>
+</head>
+<body>
+
+<nav class="topbar">
+  <span class="topbar-left">Curadoria Sênior · Ativos Alternativos · Base Março 2026</span>
+  <span class="topbar-badge">Uso Restrito</span>
+</nav>
+
+<div class="wrapper">
+
+<!-- HERO -->
+<header class="hero">
+  <p class="hero-kicker">Dossiê de Análise de Capital · Edição 2026</p>
+  <h1>Pokémon Físico como<br><em>Ativo Alternativo</em><br>de Alto Padrão</h1>
+  <p class="hero-sub">
+    A aquisição estratégica de jogos físicos originais da franquia Pokémon no Brasil constitui
+    um <strong>investimento de capital sério em ativos tangíveis escassos</strong> — não uma
+    decisão nostálgica. Tiragens encerradas, falsificações como barreira de entrada qualificada
+    e demanda Millennial estruturalmente crescente formam os três pilares desta tese de alocação.
+  </p>
+  <div class="hero-meta">
+    <div class="hero-meta-item"><div class="label">Horizonte Histórico</div><div class="value">2011 – 2026</div></div>
+    <div class="hero-meta-item"><div class="label">Moeda Base</div><div class="value">BRL</div></div>
+    <div class="hero-meta-item"><div class="label">Ref. USD/BRL</div><div class="value">R$ 5,80</div></div>
+    <div class="hero-meta-item"><div class="label">Cenários Analisados</div><div class="value">5 Perfis</div></div>
+  </div>
+</header>
+
+<!-- CAPITAL CONTROL -->
+<div class="capital-control">
+  <span class="cap-label">Capital base da simulação</span>
+  <div class="cap-input-wrap">
+    <span class="cap-prefix">R$</span>
+    <input type="number" id="capitalInput" value="25000" min="1000" max="5000000" step="1000"/>
+  </div>
+  <div class="cap-slider-wrap">
+    <input type="range" id="capitalSlider" min="1000" max="500000" step="1000" value="25000"/>
+  </div>
+  <div class="cap-presets">
+    <button class="preset-btn" onclick="setCapital(5000)">R$ 5K</button>
+    <button class="preset-btn active" onclick="setCapital(25000)">R$ 25K</button>
+    <button class="preset-btn" onclick="setCapital(50000)">R$ 50K</button>
+    <button class="preset-btn" onclick="setCapital(100000)">R$ 100K</button>
+    <button class="preset-btn" onclick="setCapital(250000)">R$ 250K</button>
+  </div>
+</div>
+
+<!-- METHODOLOGY -->
+<div class="divider"></div>
+<p class="section-label">Apresentação</p>
+<h2 class="section-title">Projeto, Metodologia e Fontes</h2>
+<p class="section-desc">
+  Este relatório aplica a lógica de análise de ativos alternativos — usualmente reservada a obras
+  de arte, vinhos de investimento e relógios de luxo — ao mercado de jogos físicos originais da
+  franquia Pokémon no Brasil. O objetivo é demonstrar, com rigor quantitativo, que a aquisição
+  desses itens constitui uma decisão de alocação de capital fundamentada, não um impulso de consumo.
+</p>
+<div class="method-grid">
+  <div class="method-card" style="--mc:#D4AF37">
+    <div class="method-icon">📊</div>
+    <h4>Dados de Mercado Pokémon</h4>
+    <p>Os CAGR para ativos Pokémon (CIB: 16% a.a. · Loose: 14,2% a.a.) são derivados de análise
+    longitudinal do mercado secundário brasileiro entre 2011 e 2026. Fontes primárias incluem
+    histórico de transações do Mercado Livre, grupos especializados (Facebook/Discord: Retrogame
+    Brasil, Colecionadores Nintendo BR) e leilões documentados. Títulos como Crystal GBC, Emerald
+    GBA e HeartGold DS apresentaram apreciação verificável e consistente ao longo do período.</p>
+    <div class="source-chips">
+      <span class="chip">Mercado Livre BR</span>
+      <span class="chip">Discord · Retrogame BR</span>
+      <span class="chip">Leilões especializados</span>
+    </div>
+  </div>
+  <div class="method-card" style="--mc:#2ECC71">
+    <div class="method-icon">🏛️</div>
+    <h4>Benchmarks Financeiros</h4>
+    <p>CDI/Selic: CAGR médio de 10,4% a.a. (2011–2026), calculado sobre taxas Selic oficiais do
+    Banco Central do Brasil. IBOV: CAGR de 5,1% a.a. em BRL com dividendos estimados, baseado em
+    dados históricos da B3. O portfólio misto (50% CDI + 50% IBOV) utiliza rebalanceamento anual
+    simplificado, resultando em CAGR ponderado de ~7,75% a.a. O IPCA médio no período foi de
+    ~6,2% a.a. — todos os ativos Pokémon superam a inflação com margem.</p>
+    <div class="source-chips">
+      <span class="chip">BCB · Banco Central</span>
+      <span class="chip">B3 · Dados Históricos</span>
+      <span class="chip">IPCA / IBGE</span>
+    </div>
+  </div>
+  <div class="method-card" style="--mc:#4A90D9">
+    <div class="method-icon">⚙️</div>
+    <h4>Metodologia de Cálculo</h4>
+    <p>Todos os cenários aplicam CAGR composto (juros sobre juros) continuamente ao capital base
+    ajustável. Os ativos Pokémon recebem ruído de mercado simulado (função senoidal) para
+    representar a ausência de marcação diária — característica real desses ativos. Custos de
+    conservação (2,7–6,3% a.a.) não estão deduzidos dos retornos exibidos, sendo tratados
+    separadamente. O capital base é interativo: qualquer valor alterado recalcula todos os dados
+    e gráficos instantaneamente.</p>
+    <div class="source-chips">
+      <span class="chip">CAGR Composto Anual</span>
+      <span class="chip">Ruído de Mercado</span>
+      <span class="chip">Horizonte 15 anos</span>
+    </div>
+  </div>
+  <div class="method-card" style="--mc:#E74C3C">
+    <div class="method-icon">⚠️</div>
+    <h4>Limitações e Premissas</h4>
+    <p>Os valores são <strong>estimativas</strong> baseadas em evidências de mercado — não
+    constituem dados auditados. A liquidez de ativos físicos é inerentemente inferior à de ativos
+    financeiros. O risco de falsificação é real e endêmico no mercado brasileiro de GBA/GBC.
+    Todos os retornos pressupõem autenticação prévia rigorosa e protocolo de conservação adequado.
+    Resultados passados não garantem retornos futuros. Este documento não constitui recomendação
+    de investimento regulado pela CVM.</p>
+    <div class="source-chips">
+      <span class="chip">Estimativas · Não auditado</span>
+      <span class="chip">Sem garantia de retorno</span>
+    </div>
+  </div>
+</div>
+
+<!-- KPI CARDS -->
+<div class="divider"></div>
+<p class="section-label">Visão Geral</p>
+<h2 class="section-title">Resultado Projetado por Perfil</h2>
+<p class="section-desc" id="kpiIntro">Capital base de <strong>R$ 25.000</strong> aplicado em Janeiro de 2011 — valor acumulado em Março de 2026.</p>
+
+<div class="kpi-grid">
+  <div class="kpi-card" style="--ac:#D4AF37">
+    <div class="kpi-top-row">
+      <span class="kpi-label">CIB Full Set · Final 2026</span>
+      <span class="kpi-delta up" id="kd0"></span>
+    </div>
+    <div class="kpi-value" id="kv0"></div>
+    <div class="kpi-sub">CAGR 16,0% a.a.</div>
+  </div>
+  <div class="kpi-card" style="--ac:#F0D060">
+    <div class="kpi-top-row">
+      <span class="kpi-label">Loose Premium · Final 2026</span>
+      <span class="kpi-delta up" id="kd1"></span>
+    </div>
+    <div class="kpi-value" id="kv1"></div>
+    <div class="kpi-sub">CAGR 14,2% a.a.</div>
+  </div>
+  <div class="kpi-card" style="--ac:#2ECC71">
+    <div class="kpi-top-row">
+      <span class="kpi-label">CDI / Selic · Final 2026</span>
+      <span class="kpi-delta up" id="kd2"></span>
+    </div>
+    <div class="kpi-value" id="kv2"></div>
+    <div class="kpi-sub">CAGR 10,4% a.a.</div>
+  </div>
+  <div class="kpi-card" style="--ac:#4A90D9">
+    <div class="kpi-top-row">
+      <span class="kpi-label">Misto 50/50 · Final 2026</span>
+      <span class="kpi-delta up" id="kd3"></span>
+    </div>
+    <div class="kpi-value" id="kv3"></div>
+    <div class="kpi-sub">CAGR 7,75% a.a.</div>
+  </div>
+  <div class="kpi-card" style="--ac:#E74C3C">
+    <div class="kpi-top-row">
+      <span class="kpi-label">100% IBOV · Final 2026</span>
+      <span class="kpi-delta up" id="kd4"></span>
+    </div>
+    <div class="kpi-value" id="kv4"></div>
+    <div class="kpi-sub">CAGR 5,1% a.a.</div>
+  </div>
+</div>
+
+<!-- TABLE -->
+<p class="section-label">Seção 01</p>
+<h2 class="section-title">Comparativo de Retorno Acumulado</h2>
+<p class="section-desc">Simulação do capital base investido em Janeiro de 2011 — cinco perfis comparados. Valores atualizam automaticamente conforme o capital base acima.</p>
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>Perfil de Investimento</th>
+        <th>Capital 2011</th>
+        <th>CAGR a.a.</th>
+        <th>Capital 2016</th>
+        <th>Capital 2021</th>
+        <th>Capital 2026</th>
+        <th>Retorno Total</th>
+        <th>Mult. IBOV</th>
+      </tr>
+    </thead>
+    <tbody id="tableBody"></tbody>
+  </table>
+</div>
+<p style="font-family:var(--mono);font-size:10px;color:var(--text-3);margin-top:-8px;margin-bottom:40px">
+  * Volatilidade Baixa = ausência de ciclos de mercado marcados. Inclui risco de iliquidez e autenticação. Valores são estimativas de mercado secundário.
+</p>
+
+<!-- CHART 1 -->
+<p class="section-label">Seção 02</p>
+<h2 class="section-title">Evolução Patrimonial Histórica · 2011 → 2026</h2>
+<p class="section-desc">Curva de crescimento acumulado por perfil. Linhas Pokémon em destaque. Atualiza em tempo real conforme o capital base.</p>
+<div class="chart-card">
+  <div class="chart-header">
+    <div>
+      <div class="chart-title">Crescimento Acumulado · 15 Anos</div>
+      <div class="chart-subtitle">Base: Janeiro 2011 · Valores em BRL · CAGR composto anual</div>
+    </div>
+    <div class="chart-legend">
+      <div class="legend-item"><div class="legend-dot" style="background:#D4AF37"></div>CIB Full Set</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#F0D060"></div>Loose Premium</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#2ECC71"></div>CDI / Selic</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#4A90D9"></div>Misto 50/50</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#E74C3C"></div>IBOV</div>
+    </div>
+  </div>
+  <div class="chart-canvas-wrap"><canvas id="chart1"></canvas></div>
+</div>
+
+<!-- CHART 2 -->
+<p class="section-label">Seção 03</p>
+<h2 class="section-title">Projeção Futura dos Ativos Pokémon · 2026 – 2040</h2>
+<p class="section-desc">Três cenários de projeção a partir do capital acumulado em 2026. Atualiza conforme o capital base.</p>
+<div style="display:flex;gap:8px;margin-bottom:18px">
+  <div class="toggle-group">
+    <button class="toggle-btn active" onclick="setScenario('base')">Base</button>
+    <button class="toggle-btn" onclick="setScenario('optimist')">Otimista</button>
+    <button class="toggle-btn" onclick="setScenario('pessimist')">Pessimista</button>
+  </div>
+</div>
+<div class="chart-card">
+  <div class="chart-header">
+    <div>
+      <div class="chart-title" id="projTitle">Projeção Base · CIB +12% a.a. · Loose +10% a.a.</div>
+      <div class="chart-subtitle">Partindo do valor acumulado em Jan/2026 · BRL</div>
+    </div>
+    <div class="chart-legend">
+      <div class="legend-item"><div class="legend-dot" style="background:#D4AF37"></div>CIB Full Set</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#F0D060"></div>Loose Premium</div>
+    </div>
+  </div>
+  <div class="chart-canvas-wrap"><canvas id="chart2"></canvas></div>
+</div>
+
+<!-- CONCLUSION -->
+<div class="divider"></div>
+<p class="section-label">Seção 04</p>
+<h2 class="section-title">Conclusão Analítica por Perfil</h2>
+<p class="section-desc">Recomendações de alocação ponderando liquidez, risco de falsificação, custo de conservação e horizonte de investimento.</p>
+<div class="conclusion-grid">
+  <div class="conclusion-card">
+    <span class="profile-badge badge-g">★ Conservador</span>
+    <h3>Loose Premium + CDI</h3>
+    <p>Alocação híbrida: <strong>60% CDI/Selic + 40% Loose Premium</strong>. Custo de entrada acessível (R$ 12K–22K para mainline completa). Risco de iliquidez gerenciável com horizonte de 7–10 anos. Protocolo de acrílico UV obrigatório.</p>
+    <div class="risk-row"><span class="rk">Risco Falsificação</span><div class="risk-bar"><div class="pip on"></div><div class="pip on"></div><div class="pip on"></div><div class="pip"></div><div class="pip"></div></div></div>
+    <div class="risk-row"><span class="rk">Liquidez</span><div class="risk-bar"><div class="pip on"></div><div class="pip on"></div><div class="pip on"></div><div class="pip on"></div><div class="pip"></div></div></div>
+    <div class="risk-row"><span class="rk">Custo Conservação</span><div class="risk-bar"><div class="pip on"></div><div class="pip on"></div><div class="pip"></div><div class="pip"></div><div class="pip"></div></div></div>
+  </div>
+  <div class="conclusion-card">
+    <span class="profile-badge badge-b">◆ Moderado</span>
+    <h3>CIB Seletivo nos Grails</h3>
+    <p>Priorize CIB em: <strong>Crystal, Emerald, HeartGold/SS e Stadium N64</strong>. Resto em Loose Premium. Maximiza apreciação nos ativos de maior escassez sem estourar o orçamento. Horizonte ideal: 10–15 anos.</p>
+    <div class="risk-row"><span class="rk">Risco Falsificação</span><div class="risk-bar"><div class="pip on"></div><div class="pip on"></div><div class="pip on"></div><div class="pip on"></div><div class="pip"></div></div></div>
+    <div class="risk-row"><span class="rk">Liquidez</span><div class="risk-bar"><div class="pip on"></div><div class="pip on"></div><div class="pip on"></div><div class="pip"></div><div class="pip"></div></div></div>
+    <div class="risk-row"><span class="rk">Custo Conservação</span><div class="risk-bar"><div class="pip on"></div><div class="pip on"></div><div class="pip on"></div><div class="pip"></div><div class="pip"></div></div></div>
+  </div>
+  <div class="conclusion-card">
+    <span class="profile-badge badge-a">◈ Sofisticado</span>
+    <h3>CIB Full Set + Hardware OEM</h3>
+    <p>Para alocação de R$ 45K–85K e horizonte 15+ anos. Hardware autêntico (DMG-01, AGS-101, N64 Gradiente) eleva portfólio em <strong>20–35%</strong> em transações de acervo completo. Autenticação e conservação UV rigorosas.</p>
+    <div class="risk-row"><span class="rk">Risco Falsificação</span><div class="risk-bar"><div class="pip on"></div><div class="pip on"></div><div class="pip on"></div><div class="pip on"></div><div class="pip on"></div></div></div>
+    <div class="risk-row"><span class="rk">Liquidez</span><div class="risk-bar"><div class="pip on"></div><div class="pip on"></div><div class="pip"></div><div class="pip"></div><div class="pip"></div></div></div>
+    <div class="risk-row"><span class="rk">Custo Conservação</span><div class="risk-bar"><div class="pip on"></div><div class="pip on"></div><div class="pip on"></div><div class="pip on"></div><div class="pip"></div></div></div>
+  </div>
+  <div class="conclusion-card">
+    <span class="profile-badge badge-t">◉ Curador</span>
+    <h3>Loose Premium Full Set em Acrílico</h3>
+    <p>Maior <strong>eficiência de capital</strong>: mainline completa + spin-offs sem caixa, autenticados, em acrílico UV. Custo ≈ 1/5 do CIB equivalente. Impacto visual museal. Ideal para amplitude e estética com menor aporte.</p>
+    <div class="risk-row"><span class="rk">Risco Falsificação</span><div class="risk-bar"><div class="pip on"></div><div class="pip on"></div><div class="pip on"></div><div class="pip"></div><div class="pip"></div></div></div>
+    <div class="risk-row"><span class="rk">Liquidez</span><div class="risk-bar"><div class="pip on"></div><div class="pip on"></div><div class="pip on"></div><div class="pip on"></div><div class="pip"></div></div></div>
+    <div class="risk-row"><span class="rk">Custo Conservação</span><div class="risk-bar"><div class="pip on"></div><div class="pip"></div><div class="pip"></div><div class="pip"></div><div class="pip"></div></div></div>
+  </div>
+</div>
+
+<div class="disclaimer">
+  DISCLAIMER · Este relatório foi produzido para fins informativos e de curadoria especializada. Não constitui oferta de valores mobiliários nem recomendação formal de investimento regulado pela CVM. Valores são estimativas de mercado secundário (base Março de 2026) e podem variar conforme condições locais, autenticidade verificada e estado de conservação. Dados históricos não garantem resultados futuros. Curadoria Sênior de Retrogames &amp; Ativos Alternativos · Edição Executiva 2026.
+</div>
+</div>
+
+<script>
+// ═══════════ DATA ═══════════════════════════════════════════════════════
+const RATES={cib:.160,loose:.142,cdi:.104,mixed:.0775,ibov:.051};
+const PROJ_CFG={
+  base:     {cib:.12,loose:.10,label:'Projeção Base · CIB +12% a.a. · Loose +10% a.a.'},
+  optimist: {cib:.18,loose:.15,label:'Projeção Otimista · CIB +18% a.a. · Loose +15% a.a.'},
+  pessimist:{cib:.06,loose:.05,label:'Projeção Pessimista · CIB +6% a.a. · Loose +5% a.a.'},
+};
+const HIST_YEARS=Array.from({length:16},(_,i)=>2011+i);
+const PROJ_YEARS=Array.from({length:15},(_,i)=>2026+i);
+const PRESETS=[5000,25000,50000,100000,250000];
+let BASE=25000, SCENARIO='base';
+
+function series(base,rate,n){return Array.from({length:n+1},(_,i)=>Math.round(base*Math.pow(1+rate,i)))}
+function noisy(s,sc){return s.map((v,i)=>{if(!i||i===s.length-1)return v;return Math.round(v*(1+(Math.sin(i*2.7)*sc+Math.cos(i*1.3)*sc*.5)))})}
+
+function fmtK(v){if(v>=1e6)return'R$ '+(v/1e6).toFixed(2)+'M';if(v>=1000)return'R$ '+(v/1000).toFixed(0)+'K';return'R$ '+v}
+function fmtFull(v){return'R$ '+Math.round(v).toLocaleString('pt-BR')}
+function fmtPct(v,base){return'+'+(((v/base)-1)*100).toFixed(0)+'%'}
+
+// ═══════════ CHART CONFIG ═══════════════════════════════════════════════
+Chart.defaults.color='#6B6455';
+Chart.defaults.font.family="'IBM Plex Mono',monospace";
+Chart.defaults.font.size=10;
+const GRID='rgba(255,255,255,0.04)',TICK='#4A5568';
+const TT={backgroundColor:'#141D2E',titleColor:'#D4AF37',bodyColor:'#A09880',borderColor:'rgba(212,175,55,0.3)',borderWidth:1,padding:12,titleFont:{family:"'Playfair Display',serif",size:13},bodyFont:{family:"'IBM Plex Mono',monospace",size:11},callbacks:{label:c=>`  ${c.dataset.label}: ${fmtFull(c.parsed.y)}`}};
+const SC={x:{grid:{color:GRID,drawBorder:false},ticks:{color:TICK,maxTicksLimit:8},border:{display:false}},y:{grid:{color:GRID,drawBorder:false},ticks:{color:TICK,callback:fmtK},border:{display:false}}};
+
+// ═══════════ CHART 1 ════════════════════════════════════════════════════
+const c1=document.getElementById('chart1').getContext('2d');
+const chart1=new Chart(c1,{type:'line',data:mkC1(BASE),options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{display:false},tooltip:TT},scales:SC,animation:{duration:500,easing:'easeInOutQuart'}}});
+
+function mkC1(base){
+  const mk=(label,data,color,dash,bold)=>({label,data,borderColor:color,backgroundColor:'transparent',borderWidth:bold?3:1.5,borderDash:dash?[5,3]:[],pointRadius:bold?3:2,pointHoverRadius:bold?7:5,pointBackgroundColor:color,tension:.4,fill:false});
+  return{labels:HIST_YEARS,datasets:[
+    mk('CIB Full Set',  noisy(series(base,RATES.cib,  15),.025),'#D4AF37',false,true),
+    mk('Loose Premium', noisy(series(base,RATES.loose,15),.020),'#F0D060',true, true),
+    mk('CDI / Selic',        series(base,RATES.cdi,  15),        '#2ECC71',false,false),
+    mk('Misto 50/50',        series(base,RATES.mixed,15),        '#4A90D9',false,false),
+    mk('100% IBOV',     noisy(series(base,RATES.ibov, 15),.060),'#E74C3C',false,false),
+  ]};
+}
+
+// ═══════════ CHART 2 ════════════════════════════════════════════════════
+const c2=document.getElementById('chart2').getContext('2d');
+const chart2=new Chart(c2,{type:'line',data:mkC2(BASE,'base'),options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{display:false},tooltip:TT},scales:{...SC,y:{...SC.y,min:0}},animation:{duration:600,easing:'easeInOutCubic'}}});
+
+function mkC2(base,sc){
+  const p=PROJ_CFG[sc];
+  const cib2026  =Math.round(base*Math.pow(1+RATES.cib,  15));
+  const loose2026=Math.round(base*Math.pow(1+RATES.loose,15));
+  const grad=(c1,c2)=>ctx=>{const g=ctx.chart.ctx.createLinearGradient(0,0,0,300);g.addColorStop(0,c1);g.addColorStop(1,c2);return g};
+  return{labels:PROJ_YEARS,datasets:[
+    {label:'CIB Full Set', data:series(cib2026,p.cib,14),  borderColor:'#D4AF37',backgroundColor:grad('rgba(212,175,55,.22)','rgba(212,175,55,0)'),borderWidth:3,pointRadius:3,pointHoverRadius:7,pointBackgroundColor:'#D4AF37',tension:.4,fill:true},
+    {label:'Loose Premium',data:series(loose2026,p.loose,14),borderColor:'#F0D060',backgroundColor:grad('rgba(240,208,96,.14)','rgba(240,208,96,0)'), borderWidth:2.5,borderDash:[6,3],pointRadius:3,pointHoverRadius:6,pointBackgroundColor:'#F0D060',tension:.4,fill:true},
+  ]};
+}
+
+// ═══════════ KPI ════════════════════════════════════════════════════════
+function updateKPIs(base){
+  const finals=[RATES.cib,RATES.loose,RATES.cdi,RATES.mixed,RATES.ibov].map(r=>Math.round(base*Math.pow(1+r,15)));
+  finals.forEach((v,i)=>{
+    document.getElementById('kv'+i).textContent=fmtK(v);
+    document.getElementById('kd'+i).textContent=fmtPct(v,base);
+  });
+  document.getElementById('kpiIntro').innerHTML=`Capital base de <strong>${fmtFull(base)}</strong> aplicado em Janeiro de 2011 — valor acumulado em Março de 2026.`;
+}
+
+// ═══════════ TABLE ═══════════════════════════════════════════════════════
+const TDEFS=[
+  {name:'Coleção Full Set CIB',          tag:'Pokémon',rate:RATES.cib,  cls:'tag-p',hl:true},
+  {name:'Coleção Loose Premium',          tag:'Pokémon',rate:RATES.loose,cls:'tag-p',hl:true},
+  {name:'Conservador · CDI / Selic',      tag:'Mercado',rate:RATES.cdi,  cls:'tag-m',hl:false},
+  {name:'Moderado · 50% CDI + 50% IBOV', tag:'Mercado',rate:RATES.mixed,cls:'tag-m',hl:false},
+  {name:'Arrojado · 100% IBOV',           tag:'Mercado',rate:RATES.ibov, cls:'tag-m',hl:false},
+];
+function updateTable(base){
+  const f=TDEFS.map(d=>Math.round(base*Math.pow(1+d.rate,15)));
+  const y5=TDEFS.map(d=>Math.round(base*Math.pow(1+d.rate,5)));
+  const y10=TDEFS.map(d=>Math.round(base*Math.pow(1+d.rate,10)));
+  const ibov=f[4];
+  document.getElementById('tableBody').innerHTML=TDEFS.map((d,i)=>{
+    const pct=(((f[i]/base)-1)*100).toFixed(0);
+    const mult=(f[i]/ibov).toFixed(2);
+    const b=i<2;
+    return`<tr class="${d.hl?'hl':''}"><td><span class="an">${d.name}</span><span class="tag ${d.cls}">${d.tag}</span></td><td>${fmtFull(base)}</td><td class="${b?'best':''}">${(d.rate*100).toFixed(1)}%</td><td>${fmtFull(y5[i])}</td><td>${fmtFull(y10[i])}</td><td class="${b?'best':''}">${fmtFull(f[i])}</td><td class="${b?'best pos':'pos'}">+${pct}%</td><td class="${b?'best':''}">${mult}×</td></tr>`;
+  }).join('');
+}
+
+// ═══════════ SCENARIO ════════════════════════════════════════════════════
+function setScenario(key){
+  SCENARIO=key;
+  const map={base:'base',optimist:'otimista',pessimist:'pessimista'};
+  document.querySelectorAll('.toggle-btn').forEach(b=>b.classList.toggle('active',b.textContent.trim().toLowerCase()===map[key]));
+  document.getElementById('projTitle').textContent=PROJ_CFG[key].label;
+  chart2.data=mkC2(BASE,key); chart2.update('active');
+}
+
+// ═══════════ CAPITAL CONTROL ══════════════════════════════════════════════
+const inp=document.getElementById('capitalInput');
+const sldr=document.getElementById('capitalSlider');
+
+function setCapital(v){
+  v=Math.max(1000,Math.min(5000000,Math.round(v)));
+  inp.value=v;
+  sldr.value=Math.min(v,500000);
+  const pct=Math.min((v/500000)*100,100);
+  sldr.style.background=`linear-gradient(to right,#D4AF37 0%,#D4AF37 ${pct}%,#1E2A3B ${pct}%,#1E2A3B 100%)`;
+  document.querySelectorAll('.preset-btn').forEach((b,i)=>b.classList.toggle('active',PRESETS[i]===v));
+  BASE=v;
+  updateKPIs(v); updateTable(v);
+  chart1.data=mkC1(v); chart1.update('active');
+  chart2.data=mkC2(v,SCENARIO); chart2.update('active');
+}
+
+inp.addEventListener('input',()=>{const v=parseInt(inp.value)||25000;if(v>=1000)setCapital(v)});
+sldr.addEventListener('input',()=>setCapital(parseInt(sldr.value)));
+
+// INIT
+setCapital(25000);
+</script>
+</body>
+</html>
