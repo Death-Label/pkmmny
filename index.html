@@ -3,17 +3,20 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Dossiê de Capital · Pokémon como Ativo Alternativo · 2026</title>
+<title>Dossiê Pokémon BR · Ecossistema Completo 2026</title>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=IBM+Plex+Mono:wght@300;400;600&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&display=swap" rel="stylesheet" />
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <style>
+/* ═══════════════════════════════════════════════════
+   DESIGN TOKENS
+═══════════════════════════════════════════════════ */
 :root {
   --ink:#0A0E1A; --ink-2:#111827; --ink-3:#1E2A3B;
   --card:#141D2E; --card-2:#182030;
   --border:rgba(212,175,55,.18); --border-2:rgba(212,175,55,.35);
   --gold:#D4AF37; --gold-light:#F0D060; --gold-dim:#92782A;
   --text:#E8E4D9; --text-2:#A09880; --text-3:#6B6455;
-  --green:#2ECC71; --red:#E74C3C; --blue:#4A90D9; --teal:#1ABC9C;
+  --green:#2ECC71; --red:#E74C3C; --blue:#4A90D9; --teal:#1ABC9C; --purple:#9B59B6;
   --mono:'IBM Plex Mono',monospace; --serif:'Playfair Display',Georgia,serif;
   --sans:'DM Sans',system-ui,sans-serif;
   --r:6px; --r-lg:12px;
@@ -26,15 +29,54 @@ body{background:var(--ink);color:var(--text);font-family:var(--sans);font-size:1
 body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");pointer-events:none;z-index:9999;opacity:.4}
 ::-webkit-scrollbar{width:4px} ::-webkit-scrollbar-track{background:var(--ink-2)} ::-webkit-scrollbar-thumb{background:var(--gold-dim);border-radius:4px}
 
-/* TOPBAR */
-.topbar{background:var(--ink-2);border-bottom:1px solid var(--border);padding:10px 24px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;backdrop-filter:blur(12px)}
-.topbar-left{font-family:var(--mono);font-size:10px;color:var(--text-3);letter-spacing:.12em;text-transform:uppercase}
-.topbar-badge{background:var(--gold);color:var(--ink);font-family:var(--mono);font-size:9px;font-weight:600;padding:3px 10px;border-radius:2px;letter-spacing:.1em;text-transform:uppercase}
+/* ═══════════════════════════════════════════════════
+   TOPBAR + DOC SWITCHER
+═══════════════════════════════════════════════════ */
+.topbar{
+  background:var(--ink-2);border-bottom:1px solid var(--border);
+  padding:0 24px;display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;z-index:100;backdrop-filter:blur(12px);
+  min-height:52px;gap:16px;flex-wrap:wrap;
+}
+.topbar-left{font-family:var(--mono);font-size:10px;color:var(--text-3);letter-spacing:.12em;text-transform:uppercase;white-space:nowrap}
+.topbar-badge{background:var(--gold);color:var(--ink);font-family:var(--mono);font-size:9px;font-weight:600;padding:3px 10px;border-radius:2px;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap}
 
-/* LAYOUT */
+/* Doc switcher — centred pill */
+.doc-switcher{
+  display:flex;align-items:center;background:rgba(255,255,255,.04);
+  border:1px solid var(--border);border-radius:8px;padding:4px;gap:3px;
+  position:absolute;left:50%;transform:translateX(-50%);
+}
+@media(max-width:700px){.doc-switcher{position:static;transform:none;order:3;width:100%;margin-bottom:8px;justify-content:center}}
+.doc-btn{
+  font-family:var(--mono);font-size:10px;letter-spacing:.10em;text-transform:uppercase;
+  padding:7px 18px;border-radius:5px;border:none;cursor:pointer;
+  transition:all .22s ease;background:transparent;color:var(--text-3);
+  display:flex;align-items:center;gap:8px;white-space:nowrap;
+}
+.doc-btn .doc-icon{font-size:13px;transition:transform .22s ease}
+.doc-btn:hover{color:var(--text-2)}
+.doc-btn.active{background:var(--gold);color:var(--ink);font-weight:600}
+.doc-btn.active .doc-icon{transform:scale(1.15)}
+
+/* separator pip */
+.switcher-sep{width:1px;height:20px;background:var(--border);flex-shrink:0}
+
+/* ═══════════════════════════════════════════════════
+   PANEL SYSTEM
+═══════════════════════════════════════════════════ */
+.doc-panel{display:none;opacity:0;transition:opacity .3s ease}
+.doc-panel.active{display:block;animation:panelFade .35s ease forwards}
+@keyframes panelFade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* ═══════════════════════════════════════════════════
+   LAYOUT
+═══════════════════════════════════════════════════ */
 .wrapper{max-width:1200px;margin:0 auto;padding:0 24px 80px}
 
-/* HERO */
+/* ═══════════════════════════════════════════════════
+   HERO
+═══════════════════════════════════════════════════ */
 .hero{padding:56px 0 40px;position:relative}
 .hero::after{content:'';position:absolute;top:0;right:-24px;width:480px;height:480px;background:radial-gradient(ellipse at 70% 30%,rgba(212,175,55,.07) 0%,transparent 65%);pointer-events:none}
 .hero-kicker{font-family:var(--mono);font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);margin-bottom:14px;display:flex;align-items:center;gap:10px}
@@ -47,7 +89,9 @@ body::before{content:'';position:fixed;inset:0;background-image:url("data:image/
 .hero-meta-item .label{font-family:var(--mono);font-size:9px;letter-spacing:.15em;text-transform:uppercase;color:var(--text-3);margin-bottom:4px}
 .hero-meta-item .value{font-family:var(--mono);font-size:17px;font-weight:600;color:var(--gold-light)}
 
-/* CAPITAL CONTROL */
+/* ═══════════════════════════════════════════════════
+   CAPITAL CONTROL (doc B)
+═══════════════════════════════════════════════════ */
 .capital-control{background:var(--card);border:1px solid var(--border-2);border-radius:var(--r-lg);padding:22px 26px;margin:28px 0 40px;display:flex;align-items:center;gap:24px;flex-wrap:wrap;box-shadow:var(--shadow-gold)}
 .cap-label{font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--text-3);white-space:nowrap}
 .cap-input-wrap{display:flex;align-items:baseline;gap:8px;flex-shrink:0}
@@ -61,13 +105,17 @@ body::before{content:'';position:fixed;inset:0;background-image:url("data:image/
 .preset-btn{font-family:var(--mono);font-size:10px;padding:5px 12px;border-radius:4px;border:1px solid var(--border);background:transparent;color:var(--text-3);cursor:pointer;transition:all .15s}
 .preset-btn:hover,.preset-btn.active{background:rgba(212,175,55,.1);border-color:var(--gold-dim);color:var(--gold)}
 
-/* DIVIDER + SECTION */
+/* ═══════════════════════════════════════════════════
+   DIVIDER + SECTION HEADINGS
+═══════════════════════════════════════════════════ */
 .divider{height:1px;background:linear-gradient(90deg,var(--gold) 0%,rgba(212,175,55,.15) 50%,transparent 100%);margin:40px 0}
 .section-label{font-family:var(--mono);font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold-dim);margin-bottom:8px}
 .section-title{font-family:var(--serif);font-size:25px;font-weight:700;color:var(--text);margin-bottom:6px}
 .section-desc{font-size:13px;color:var(--text-2);max-width:720px;margin-bottom:28px;line-height:1.75}
 
-/* METHODOLOGY */
+/* ═══════════════════════════════════════════════════
+   METHOD CARDS (doc B)
+═══════════════════════════════════════════════════ */
 .method-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(255px,1fr));gap:16px;margin-bottom:40px}
 .method-card{background:var(--card-2);border:1px solid var(--border);border-radius:var(--r-lg);padding:22px 20px;position:relative;overflow:hidden;animation:fadeUp .5s ease both}
 .method-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--mc,var(--gold))}
@@ -77,7 +125,9 @@ body::before{content:'';position:fixed;inset:0;background-image:url("data:image/
 .source-chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
 .chip{font-family:var(--mono);font-size:9px;padding:3px 8px;border-radius:3px;background:rgba(212,175,55,.07);border:1px solid rgba(212,175,55,.18);color:var(--gold-dim)}
 
-/* KPI CARDS — FIXED layout: label+delta on top row, value below, sub below that */
+/* ═══════════════════════════════════════════════════
+   KPI CARDS (doc B)
+═══════════════════════════════════════════════════ */
 .kpi-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-bottom:36px}
 @media(max-width:900px){.kpi-grid{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}}
 .kpi-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:16px;position:relative;overflow:hidden;transition:border-color .2s,transform .2s;animation:fadeUp .5s ease both;display:flex;flex-direction:column;gap:5px}
@@ -91,26 +141,42 @@ body::before{content:'';position:fixed;inset:0;background-image:url("data:image/
 .kpi-value{font-family:var(--mono);font-size:20px;font-weight:600;line-height:1.1;color:var(--ac,var(--gold))}
 .kpi-sub{font-size:10.5px;color:var(--text-3);font-family:var(--mono)}
 
-/* TABLE */
+/* ═══════════════════════════════════════════════════
+   SHARED TABLE
+═══════════════════════════════════════════════════ */
 .table-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:var(--r-lg);background:var(--card);box-shadow:var(--shadow);margin-bottom:12px}
 table{width:100%;border-collapse:collapse;font-size:12.5px}
 thead tr{background:rgba(212,175,55,.05);border-bottom:1px solid var(--border-2)}
 thead th{font-family:var(--mono);font-size:9px;letter-spacing:.13em;text-transform:uppercase;color:var(--text-3);padding:13px 16px;text-align:left;white-space:nowrap}
-thead th:not(:first-child){text-align:right}
+thead th.r{text-align:right}
 tbody tr{border-bottom:1px solid rgba(255,255,255,.04);transition:background .15s}
 tbody tr:last-child{border-bottom:none}
 tbody tr:hover{background:rgba(255,255,255,.03)}
 tbody tr.hl{background:rgba(212,175,55,.04)}
-tbody tr.hl td:first-child .an{color:var(--gold)}
-td{padding:13px 16px;color:var(--text-2)}
-td:not(:first-child){text-align:right;font-family:var(--mono);font-size:12px}
+td{padding:12px 16px;color:var(--text-2);vertical-align:top}
+td.r{text-align:right;font-family:var(--mono);font-size:11.5px}
+/* doc B overrides */
+#docB td:not(:first-child){text-align:right;font-family:var(--mono);font-size:12px}
 .an{font-weight:500;color:var(--text)}
 .tag{display:inline-block;font-family:var(--mono);font-size:8.5px;padding:2px 6px;border-radius:3px;margin-left:6px;vertical-align:middle}
 .tag-p{background:rgba(212,175,55,.14);color:var(--gold)}
 .tag-m{background:rgba(74,144,217,.12);color:var(--blue)}
+.tag-gb{background:rgba(46,204,113,.12);color:var(--green)}
+.tag-gba{background:rgba(212,175,55,.12);color:var(--gold)}
+.tag-ds{background:rgba(74,144,217,.12);color:var(--blue)}
+.tag-3ds{background:rgba(155,89,182,.12);color:var(--purple)}
+.tag-sw{background:rgba(26,188,156,.12);color:var(--teal)}
+.tag-n64{background:rgba(231,76,60,.12);color:var(--red)}
+.tag-gc{background:rgba(74,144,217,.14);color:var(--blue)}
 .pos{color:var(--green)!important} .neg{color:var(--red)!important} .best{color:var(--gold)!important;font-weight:600}
+.val-hi{color:var(--gold)!important;font-weight:600}
+.val-lo{color:var(--text-3)!important}
+.obs-cell{font-size:11px;color:var(--text-3);font-family:var(--mono);max-width:200px}
+.tier-pill{font-family:var(--mono);font-size:9px;padding:2px 7px;border-radius:3px;background:rgba(212,175,55,.09);border:1px solid var(--border);color:var(--gold-dim);white-space:nowrap}
 
-/* CHART CARDS */
+/* ═══════════════════════════════════════════════════
+   CHART CARDS (doc B)
+═══════════════════════════════════════════════════ */
 .chart-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r-lg);padding:26px 26px 20px;box-shadow:var(--shadow),var(--shadow-gold);margin-bottom:28px;animation:fadeUp .6s ease both}
 .chart-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px}
 .chart-title{font-family:var(--serif);font-size:18px;font-weight:700;color:var(--text);margin-bottom:4px}
@@ -120,12 +186,16 @@ td:not(:first-child){text-align:right;font-family:var(--mono);font-size:12px}
 .legend-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
 .chart-canvas-wrap{position:relative;height:300px}
 
-/* TOGGLE */
+/* ═══════════════════════════════════════════════════
+   TOGGLE (doc B scenario)
+═══════════════════════════════════════════════════ */
 .toggle-group{display:flex;gap:5px;background:var(--ink-3);padding:4px;border-radius:var(--r);width:fit-content}
 .toggle-btn{font-family:var(--mono);font-size:10px;letter-spacing:.1em;padding:6px 14px;border-radius:4px;border:none;cursor:pointer;transition:all .2s;text-transform:uppercase;background:transparent;color:var(--text-3)}
 .toggle-btn.active{background:var(--gold);color:var(--ink);font-weight:600}
 
-/* CONCLUSION */
+/* ═══════════════════════════════════════════════════
+   CONCLUSION CARDS (doc B)
+═══════════════════════════════════════════════════ */
 .conclusion-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:16px;margin-bottom:40px}
 .conclusion-card{background:var(--card-2);border:1px solid var(--border);border-radius:var(--r-lg);padding:22px;transition:border-color .2s;animation:fadeUp .7s ease both}
 .conclusion-card:hover{border-color:var(--border-2)}
@@ -134,6 +204,8 @@ td:not(:first-child){text-align:right;font-family:var(--mono);font-size:12px}
 .badge-b{background:rgba(74,144,217,.1);color:var(--blue);border:1px solid rgba(74,144,217,.2)}
 .badge-a{background:rgba(212,175,55,.1);color:var(--gold);border:1px solid rgba(212,175,55,.2)}
 .badge-t{background:rgba(26,188,156,.1);color:var(--teal);border:1px solid rgba(26,188,156,.2)}
+.badge-p{background:rgba(155,89,182,.1);color:var(--purple);border:1px solid rgba(155,89,182,.2)}
+.badge-rec{background:rgba(212,175,55,.1);color:var(--gold);border:1px solid rgba(212,175,55,.2)}
 .conclusion-card h3{font-family:var(--serif);font-size:16px;color:var(--text);margin-bottom:9px}
 .conclusion-card p{font-size:12px;color:var(--text-2);line-height:1.75;margin-bottom:12px}
 .risk-row{display:flex;align-items:center;justify-content:space-between;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.04);font-size:11px}
@@ -143,27 +215,353 @@ td:not(:first-child){text-align:right;font-family:var(--mono);font-size:12px}
 .pip{width:8px;height:8px;border-radius:2px;background:var(--ink-3)}
 .pip.on{background:var(--gold)}
 
-/* DISCLAIMER */
+/* ═══════════════════════════════════════════════════
+   DOC A — TIER & FALSIF CARDS
+═══════════════════════════════════════════════════ */
+.tier-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin-bottom:40px}
+.tier-card{background:var(--card-2);border:1px solid var(--border);border-radius:var(--r-lg);padding:20px;position:relative;overflow:hidden;animation:fadeUp .5s ease both;display:flex;gap:16px;align-items:flex-start}
+.tier-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--tc,var(--gold))}
+.tier-badge{font-family:var(--mono);font-size:11px;font-weight:600;color:var(--ink);background:var(--tc,var(--gold));padding:4px 10px;border-radius:4px;white-space:nowrap;flex-shrink:0;margin-top:2px}
+.tier-body h4{font-family:var(--serif);font-size:14px;color:var(--text);margin-bottom:6px}
+.tier-body p{font-size:12px;color:var(--text-2);line-height:1.65}
+
+.falsif-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-bottom:40px}
+.falsif-card{background:var(--card-2);border:1px solid var(--border);border-radius:var(--r-lg);padding:18px;animation:fadeUp .5s ease both}
+.falsif-card::before{content:'';display:block;width:100%;height:2px;background:var(--fc,var(--red));border-radius:2px;margin-bottom:14px}
+.falsif-card h4{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--text);margin-bottom:8px}
+.falsif-card p{font-size:12px;color:var(--text-2);line-height:1.7}
+.alert-tag{display:inline-block;font-family:var(--mono);font-size:8.5px;padding:2px 7px;border-radius:3px;background:rgba(231,76,60,.12);border:1px solid rgba(231,76,60,.22);color:var(--red);margin-bottom:8px;letter-spacing:.08em;text-transform:uppercase}
+
+/* filter row (doc A tables) */
+.filter-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.filter-btn{font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;padding:5px 13px;border-radius:4px;border:1px solid var(--border);background:transparent;color:var(--text-3);cursor:pointer;transition:all .15s;text-transform:uppercase}
+.filter-btn:hover,.filter-btn.active{background:rgba(212,175,55,.1);border-color:var(--gold-dim);color:var(--gold)}
+
+/* scenario cards (doc A) */
+.scenario-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-bottom:40px}
+.scenario-card{background:var(--card-2);border:1px solid var(--border);border-radius:var(--r-lg);padding:22px;transition:border-color .2s,transform .2s;animation:fadeUp .6s ease both;position:relative;overflow:hidden}
+.scenario-card:hover{border-color:var(--border-2);transform:translateY(-2px)}
+.scenario-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--sc,var(--gold))}
+.scenario-num{font-family:var(--mono);font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:var(--text-3);margin-bottom:12px}
+.scenario-card h3{font-family:var(--serif);font-size:15px;color:var(--text);margin-bottom:8px}
+.scenario-range{font-family:var(--mono);font-size:20px;font-weight:600;color:var(--sc,var(--gold));margin-bottom:6px}
+.scenario-card p{font-size:12px;color:var(--text-2);line-height:1.7}
+
+/* display cards (doc A) */
+.display-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:16px;margin-bottom:40px}
+.display-card{background:var(--card-2);border:1px solid var(--border);border-radius:var(--r-lg);padding:22px;animation:fadeUp .5s ease both}
+.display-card h4{font-family:var(--serif);font-size:15px;color:var(--text);margin-bottom:10px;display:flex;align-items:center;gap:10px}
+.display-card h4 .icon{font-size:18px}
+.display-card ul{list-style:none;padding:0}
+.display-card ul li{font-size:12px;color:var(--text-2);line-height:1.7;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.04);display:flex;gap:8px}
+.display-card ul li:last-child{border-bottom:none}
+.display-card ul li::before{content:'›';color:var(--gold-dim);flex-shrink:0;margin-top:1px}
+
+.highlight-box{background:linear-gradient(135deg,rgba(212,175,55,.08) 0%,rgba(212,175,55,.03) 100%);border:1px solid var(--border-2);border-left:3px solid var(--gold);border-radius:var(--r-lg);padding:22px 26px;margin-bottom:32px;font-family:var(--serif);font-size:16px;font-style:italic;color:var(--gold-light);line-height:1.65}
+
+.acrilic-block{background:var(--card);border:1px solid var(--border-2);border-radius:var(--r-lg);padding:24px 28px;box-shadow:var(--shadow-gold);margin-bottom:32px}
+.acrilic-block h4{font-family:var(--serif);font-size:17px;color:var(--text);margin-bottom:14px}
+.acrilic-block p{font-size:13px;color:var(--text-2);line-height:1.8;margin-bottom:10px}
+.acrilic-tips{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-top:16px}
+.acrilic-tip{background:var(--ink-3);border:1px solid var(--border);border-radius:var(--r);padding:14px;font-size:12px;color:var(--text-2);line-height:1.65}
+.acrilic-tip strong{color:var(--gold-light);display:block;margin-bottom:4px;font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase}
+
+.market-note{background:var(--card);border:1px solid var(--border);border-radius:var(--r-lg);padding:20px 24px;margin-bottom:40px}
+.market-note p{font-size:13px;color:var(--text-2);line-height:1.8}
+.market-note strong{color:var(--text)}
+
+.hw-badge{display:inline-block;font-family:var(--mono);font-size:8.5px;padding:2px 7px;border-radius:3px;background:rgba(26,188,156,.1);border:1px solid rgba(26,188,156,.2);color:var(--teal)}
+.hw-mod{font-size:11px;color:var(--text-3);font-family:var(--mono)}
+
+/* ═══════════════════════════════════════════════════
+   DISCLAIMER
+═══════════════════════════════════════════════════ */
 .disclaimer{background:var(--ink-2);border:1px solid var(--border);border-radius:var(--r);padding:18px 22px;font-size:11px;color:var(--text-3);line-height:1.7;font-family:var(--mono)}
 
-/* ANIMATIONS */
+/* ═══════════════════════════════════════════════════
+   ANIMATIONS
+═══════════════════════════════════════════════════ */
 @keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
 .kpi-card:nth-child(1){animation-delay:.05s}.kpi-card:nth-child(2){animation-delay:.10s}
 .kpi-card:nth-child(3){animation-delay:.15s}.kpi-card:nth-child(4){animation-delay:.20s}
 .kpi-card:nth-child(5){animation-delay:.25s}
-@media(max-width:640px){.hero h1{font-size:28px}.chart-canvas-wrap{height:220px}.capital-control{flex-direction:column;align-items:flex-start}}
+@media(max-width:640px){
+  .hero h1{font-size:28px}
+  .chart-canvas-wrap{height:220px}
+  .capital-control{flex-direction:column;align-items:flex-start}
+  .tier-grid{grid-template-columns:1fr}
+  .doc-btn{padding:6px 12px;font-size:9px}
+}
 </style>
 </head>
 <body>
 
+<!-- ═══════════════════════════════════════════════
+     TOPBAR — SHARED
+════════════════════════════════════════════════ -->
 <nav class="topbar">
-  <span class="topbar-left">Curadoria Sênior · Ativos Alternativos · Base Março 2026</span>
-  <span class="topbar-badge">Uso Restrito</span>
+  <span class="topbar-left" id="topbarLabel">Curadoria Sênior · Retrogames & Colecionáveis · Q1 2026</span>
+
+  <div class="doc-switcher" role="tablist" aria-label="Selecionar dossiê">
+    <button class="doc-btn active" id="btnA" onclick="switchDoc('A')" role="tab" aria-selected="true">
+      <span class="doc-icon">📦</span>Full Set & Curadoria
+    </button>
+    <div class="switcher-sep"></div>
+    <button class="doc-btn" id="btnB" onclick="switchDoc('B')" role="tab" aria-selected="false">
+      <span class="doc-icon">📈</span>Análise de Capital
+    </button>
+  </div>
+
+  <span class="topbar-badge" id="topbarBadge">Edição de Luxo</span>
 </nav>
 
+
+<!-- ══════════════════════════════════════════════════════════
+     DOC A — DOSSIÊ FULL SET POKÉMON BR
+══════════════════════════════════════════════════════════ -->
+<div id="docA" class="doc-panel active" role="tabpanel">
 <div class="wrapper">
 
-<!-- HERO -->
+<header class="hero">
+  <p class="hero-kicker">Dossiê Full Set Pokémon BR · Edição de Luxo 2026</p>
+  <h1>Guia de Curadoria,<br><em>Mercado e Investimento</em><br>Pokémon BR</h1>
+  <p class="hero-sub">
+    A reunião de todos os títulos principais e spin-offs canônicos da franquia Pokémon lançados oficialmente
+    no Brasil ou com ampla circulação no mercado secundário nacional. Um dos projetos de curadoria mais
+    <strong>desafiadores e financeiramente relevantes</strong> do universo retrogame.
+  </p>
+  <div class="hero-meta">
+    <div class="hero-meta-item"><div class="label">Referência de Mercado</div><div class="value">Q1 2026</div></div>
+    <div class="hero-meta-item"><div class="label">Moeda Base</div><div class="value">BRL</div></div>
+    <div class="hero-meta-item"><div class="label">Ref. USD/BRL</div><div class="value">R$ 5,80</div></div>
+    <div class="hero-meta-item"><div class="label">Tiers Catalogados</div><div class="value">7 Níveis</div></div>
+  </div>
+</header>
+
+<!-- TIERS -->
+<div class="divider"></div>
+<p class="section-label">Seção 01</p>
+<h2 class="section-title">Sistema de Tiers de Colecionismo</h2>
+<p class="section-desc">A franquia acumula mais de 30 anos de história, dezenas de plataformas e uma demanda crescente de colecionadores adultos. Compreender o sistema de tiers é o primeiro passo para proteger o investimento.</p>
+
+<div class="tier-grid">
+  <div class="tier-card" style="--tc:#6B6455"><span class="tier-badge" style="background:#6B6455">T1</span><div class="tier-body"><h4>Prateleira de Loja</h4><p>Cartucho/disco original funcional, sem caixa ou manual. Condição básica de jogo.</p></div></div>
+  <div class="tier-card" style="--tc:#4A90D9"><span class="tier-badge" style="background:#4A90D9">T2</span><div class="tier-body"><h4>Loose Premium</h4><p>Cartucho original, etiqueta íntegra (4/5+), contatos limpos, shell sem rachaduras. Exibição em acrílico viável.</p></div></div>
+  <div class="tier-card" style="--tc:#2ECC71"><span class="tier-badge" style="background:#2ECC71">T3</span><div class="tier-body"><h4>CIB Padrão</h4><p>Complete In Box: cartucho + caixa + manual original. Caixa com desgaste normal aceitável.</p></div></div>
+  <div class="tier-card" style="--tc:#1ABC9C"><span class="tier-badge" style="background:#1ABC9C">T4</span><div class="tier-body"><h4>CIB Premium</h4><p>CIB com caixa grau 7+/10, manual impecável, todos os inserts originais presentes.</p></div></div>
+  <div class="tier-card" style="--tc:#D4AF37"><span class="tier-badge" style="background:#D4AF37;color:#0A0E1A">T5</span><div class="tier-body"><h4>Near Mint / Sealed</h4><p>CIB grau 9+/10 ou lacrado de fábrica com selos originais intactos. Raridade extrema no Brasil.</p></div></div>
+  <div class="tier-card" style="--tc:#F0D060"><span class="tier-badge" style="background:#F0D060;color:#0A0E1A">T6</span><div class="tier-body"><h4>Graded (Slabbed)</h4><p>Enviado para CGC, WATA ou VGA. Nota documentada, encapsulado em acrílico certificado. Liquidez alta em leilão.</p></div></div>
+  <div class="tier-card" style="--tc:#9B59B6"><span class="tier-badge" style="background:#9B59B6">T7</span><div class="tier-body"><h4>Artefato de Museu</h4><p>Protótipos, press kits, kiosk demos ou exemplares com proveniência documentada única.</p></div></div>
+</div>
+
+<p class="section-label">Alerta de Curadoria</p>
+<h2 class="section-title">Falsificações & Escassez no Brasil</h2>
+<p class="section-desc">O mercado brasileiro apresenta dinâmicas próprias: ausência de distribuição oficial Game Boy pela Playtronic (encerrada em 1997), escassez estrutural de hardware portátil e presença massiva de falsificações.</p>
+
+<div class="falsif-grid">
+  <div class="falsif-card" style="--fc:#E74C3C"><span class="alert-tag">⚠ Risco Alto</span><h4>Game Boy Advance (GBA)</h4><p>Até 60–70% dos cartuchos circulantes são reproduções. Teste: peso do cartucho, PCB interna (chave tri-wing), chip de salvo e ROM ID via GBxCart RW.</p></div>
+  <div class="falsif-card" style="--fc:#E74C3C"><span class="alert-tag">⚠ Risco Alto</span><h4>Nintendo DS</h4><p>Falsificações comuns em HeartGold, SoulSilver e Black/White. Verificar número de série no PCB, qualidade da etiqueta e comportamento do save via dump.</p></div>
+  <div class="falsif-card" style="--fc:#F0D060"><span class="alert-tag" style="background:rgba(240,208,96,.12);border-color:rgba(240,208,96,.22);color:#F0D060">⚡ Risco Moderado</span><h4>Game Boy / GBC</h4><p>Menor incidência, porém cartuchos com bateria morta são comuns. Troca de CR2025 é prática padrão e não desvaloriza se feita com cuidado.</p></div>
+  <div class="falsif-card" style="--fc:#F0D060"><span class="alert-tag" style="background:rgba(240,208,96,.12);border-color:rgba(240,208,96,.22);color:#F0D060">⚡ Risco Moderado</span><h4>Nintendo 64</h4><p>Falsificações raras mas existentes em títulos japoneses. Atenção a adaptadores de região mascarando cartuchos de outra origem.</p></div>
+  <div class="falsif-card" style="--fc:#4A90D9"><span class="alert-tag" style="background:rgba(74,144,217,.12);border-color:rgba(74,144,217,.22);color:#4A90D9">ℹ Atenção</span><h4>Nintendo Switch</h4><p>Geração atual com jogo físico em declínio. Atenção a cartuchos de segunda mão com save corrompido. Autenticidade mais simples de verificar.</p></div>
+</div>
+
+<!-- MAINLINE TABLE -->
+<div class="divider"></div>
+<p class="section-label">Seção 02</p>
+<h2 class="section-title">Catálogo Mainline — Série Principal</h2>
+<p class="section-desc">Preços de lançamento são estimativas históricas em BRL nominal da época. Valores atuais refletem o mercado secundário BR em 2026. Variação de ±20% esperada conforme procedência e sazonalidade.</p>
+
+<div class="filter-row" id="mainFilter">
+  <button class="filter-btn active" onclick="filterTable('mainTable','all',this)">Todos</button>
+  <button class="filter-btn" onclick="filterTable('mainTable','game-boy',this)">Game Boy</button>
+  <button class="filter-btn" onclick="filterTable('mainTable','gba',this)">GBA</button>
+  <button class="filter-btn" onclick="filterTable('mainTable','nds',this)">Nintendo DS</button>
+  <button class="filter-btn" onclick="filterTable('mainTable','3ds',this)">3DS</button>
+  <button class="filter-btn" onclick="filterTable('mainTable','switch',this)">Switch</button>
+</div>
+
+<div class="table-wrap">
+  <table id="mainTable">
+    <thead><tr>
+      <th>Jogo / Geração</th><th>Console</th><th>Tier Ref.</th>
+      <th class="r">Lançamento BR</th><th class="r">CIB 2026 (BRL)</th>
+      <th class="r">Loose Premium</th><th>Observações</th>
+    </tr></thead>
+    <tbody>
+      <tr data-console="game-boy"><td><span class="an">Red / Blue</span> <small style="color:var(--text-3);font-size:10px">Gen I</small></td><td><span class="tag tag-gb">Game Boy</span></td><td><span class="tier-pill">T4–T5</span></td><td class="r">R$ 80–100 <small style="color:var(--text-3)">(1998)</small></td><td class="r val-hi">R$ 900–1.800</td><td class="r">R$ 350–600</td><td class="obs-cell">Raros no BR; maioria imp. EUA/JAP</td></tr>
+      <tr data-console="game-boy"><td><span class="an">Yellow</span> <small style="color:var(--text-3);font-size:10px">Gen I</small></td><td><span class="tag tag-gb">Game Boy</span></td><td><span class="tier-pill">T4–T5</span></td><td class="r">R$ 90–110 <small style="color:var(--text-3)">(1999)</small></td><td class="r val-hi">R$ 1.000–2.000</td><td class="r">R$ 400–700</td><td class="obs-cell">Pikachu Edition; alta demanda</td></tr>
+      <tr data-console="game-boy"><td><span class="an">Gold / Silver</span> <small style="color:var(--text-3);font-size:10px">Gen II</small></td><td><span class="tag tag-gb">Game Boy Color</span></td><td><span class="tier-pill">T3–T5</span></td><td class="r">R$ 100–130 <small style="color:var(--text-3)">(2000)</small></td><td class="r val-hi">R$ 700–1.400</td><td class="r">R$ 280–500</td><td class="obs-cell">Bateria frequentemente morta</td></tr>
+      <tr class="hl" data-console="game-boy"><td><span class="an">Crystal</span> <small style="color:var(--text-3);font-size:10px">Gen II</small></td><td><span class="tag tag-gb">Game Boy Color</span></td><td><span class="tier-pill">T4–T5</span></td><td class="r">R$ 110–140 <small style="color:var(--text-3)">(2001)</small></td><td class="r val-hi">R$ 1.200–2.500</td><td class="r">R$ 450–800</td><td class="obs-cell">Mais raro que G/S no BR</td></tr>
+      <tr data-console="gba"><td><span class="an">Ruby / Sapphire</span> <small style="color:var(--text-3);font-size:10px">Gen III</small></td><td><span class="tag tag-gba">GBA</span></td><td><span class="tier-pill">T3–T4</span></td><td class="r">R$ 120–150 <small style="color:var(--text-3)">(2003)</small></td><td class="r">R$ 500–1.000</td><td class="r">R$ 200–380</td><td class="obs-cell">Alta falsificação: verificar PCB</td></tr>
+      <tr data-console="gba"><td><span class="an">FireRed / LeafGreen</span> <small style="color:var(--text-3);font-size:10px">Gen III</small></td><td><span class="tag tag-gba">GBA</span></td><td><span class="tier-pill">T3–T4</span></td><td class="r">R$ 120–150 <small style="color:var(--text-3)">(2004)</small></td><td class="r">R$ 550–1.100</td><td class="r">R$ 220–400</td><td class="obs-cell">FireRed mais valorizado</td></tr>
+      <tr class="hl" data-console="gba"><td><span class="an">Emerald</span> <small style="color:var(--text-3);font-size:10px">Gen III</small></td><td><span class="tag tag-gba">GBA</span></td><td><span class="tier-pill">T4–T5</span></td><td class="r">R$ 130–160 <small style="color:var(--text-3)">(2005)</small></td><td class="r val-hi">R$ 900–1.800</td><td class="r">R$ 380–650</td><td class="obs-cell">Extremamente falsificado</td></tr>
+      <tr data-console="nds"><td><span class="an">Diamond / Pearl</span> <small style="color:var(--text-3);font-size:10px">Gen IV</small></td><td><span class="tag tag-ds">Nintendo DS</span></td><td><span class="tier-pill">T3–T4</span></td><td class="r">R$ 149–169 <small style="color:var(--text-3)">(2007)</small></td><td class="r">R$ 400–800</td><td class="r">R$ 180–320</td><td class="obs-cell">Versão BR oficial disponível</td></tr>
+      <tr data-console="nds"><td><span class="an">Platinum</span> <small style="color:var(--text-3);font-size:10px">Gen IV</small></td><td><span class="tag tag-ds">Nintendo DS</span></td><td><span class="tier-pill">T3–T5</span></td><td class="r">R$ 149–169 <small style="color:var(--text-3)">(2009)</small></td><td class="r">R$ 600–1.200</td><td class="r">R$ 280–480</td><td class="obs-cell">Mais raro que D/P</td></tr>
+      <tr class="hl" data-console="nds"><td><span class="an">HeartGold / SoulSilver</span> <small style="color:var(--text-3);font-size:10px">Gen IV</small></td><td><span class="tag tag-ds">Nintendo DS</span></td><td><span class="tier-pill">T3–T5</span></td><td class="r">R$ 169–199 <small style="color:var(--text-3)">(2010)</small></td><td class="r val-hi">R$ 800–1.800</td><td class="r">R$ 350–620</td><td class="obs-cell">Pokéwalker eleva CIB; falsif. comum</td></tr>
+      <tr data-console="nds"><td><span class="an">Black / White</span> <small style="color:var(--text-3);font-size:10px">Gen V</small></td><td><span class="tag tag-ds">Nintendo DS</span></td><td><span class="tier-pill">T3–T4</span></td><td class="r">R$ 149–179 <small style="color:var(--text-3)">(2011)</small></td><td class="r">R$ 450–900</td><td class="r">R$ 200–360</td><td class="obs-cell">Alta circulação BR</td></tr>
+      <tr data-console="nds"><td><span class="an">Black 2 / White 2</span> <small style="color:var(--text-3);font-size:10px">Gen V</small></td><td><span class="tag tag-ds">Nintendo DS</span></td><td><span class="tier-pill">T3–T5</span></td><td class="r">R$ 149–179 <small style="color:var(--text-3)">(2013)</small></td><td class="r">R$ 700–1.500</td><td class="r">R$ 300–520</td><td class="obs-cell">Sequência direta; mais escasso</td></tr>
+      <tr data-console="3ds"><td><span class="an">X / Y</span> <small style="color:var(--text-3);font-size:10px">Gen VI</small></td><td><span class="tag tag-3ds">Nintendo 3DS</span></td><td><span class="tier-pill">T2–T3</span></td><td class="r">R$ 179–199 <small style="color:var(--text-3)">(2013)</small></td><td class="r">R$ 300–600</td><td class="r">R$ 130–250</td><td class="obs-cell">Boa disponibilidade no BR</td></tr>
+      <tr data-console="3ds"><td><span class="an">Omega Ruby / Alpha Sapphire</span> <small style="color:var(--text-3);font-size:10px">Gen VI</small></td><td><span class="tag tag-3ds">Nintendo 3DS</span></td><td><span class="tier-pill">T2–T3</span></td><td class="r">R$ 179–199 <small style="color:var(--text-3)">(2014)</small></td><td class="r">R$ 320–640</td><td class="r">R$ 140–260</td><td class="obs-cell">Remakes com boa aceitação</td></tr>
+      <tr data-console="3ds"><td><span class="an">Sun / Moon</span> <small style="color:var(--text-3);font-size:10px">Gen VII</small></td><td><span class="tag tag-3ds">Nintendo 3DS</span></td><td><span class="tier-pill">T2–T3</span></td><td class="r">R$ 179–199 <small style="color:var(--text-3)">(2016)</small></td><td class="r">R$ 280–550</td><td class="r">R$ 120–230</td><td class="obs-cell">Lançamento BR físico</td></tr>
+      <tr data-console="3ds"><td><span class="an">Ultra Sun / Ultra Moon</span> <small style="color:var(--text-3);font-size:10px">Gen VII</small></td><td><span class="tag tag-3ds">Nintendo 3DS</span></td><td><span class="tier-pill">T2–T3</span></td><td class="r">R$ 179–199 <small style="color:var(--text-3)">(2017)</small></td><td class="r">R$ 300–580</td><td class="r">R$ 130–240</td><td class="obs-cell">Versões expandidas</td></tr>
+      <tr data-console="switch"><td><span class="an">Sword / Shield</span> <small style="color:var(--text-3);font-size:10px">Gen VIII</small></td><td><span class="tag tag-sw">Switch</span></td><td><span class="tier-pill">T2–T3</span></td><td class="r">R$ 299–349 <small style="color:var(--text-3)">(2019)</small></td><td class="r">R$ 280–480</td><td class="r">R$ 130–220</td><td class="obs-cell">Cópia física em baixa</td></tr>
+      <tr data-console="switch"><td><span class="an">Brilliant Diamond / Shining Pearl</span></td><td><span class="tag tag-sw">Switch</span></td><td><span class="tier-pill">T2–T3</span></td><td class="r">R$ 299–349 <small style="color:var(--text-3)">(2021)</small></td><td class="r">R$ 260–450</td><td class="r">R$ 120–200</td><td class="obs-cell">Remakes divisivos</td></tr>
+      <tr data-console="switch"><td><span class="an">Legends: Arceus</span> <small style="color:var(--text-3);font-size:10px">Gen VIII.5</small></td><td><span class="tag tag-sw">Switch</span></td><td><span class="tier-pill">T2–T3</span></td><td class="r">R$ 299–349 <small style="color:var(--text-3)">(2022)</small></td><td class="r">R$ 280–460</td><td class="r">R$ 130–210</td><td class="obs-cell">Título de transição</td></tr>
+      <tr data-console="switch"><td><span class="an">Scarlet / Violet</span> <small style="color:var(--text-3);font-size:10px">Gen IX</small></td><td><span class="tag tag-sw">Switch</span></td><td><span class="tier-pill">T2–T3</span></td><td class="r">R$ 349–399 <small style="color:var(--text-3)">(2022)</small></td><td class="r">R$ 300–500</td><td class="r">R$ 140–230</td><td class="obs-cell">Geração atual; apreciação futura</td></tr>
+    </tbody>
+  </table>
+</div>
+<p style="font-family:var(--mono);font-size:10px;color:var(--text-3);margin-top:-4px;margin-bottom:40px">* Validar em Mercado Livre, OLX e grupos especializados antes de qualquer transação.</p>
+
+<!-- SPIN-OFFS -->
+<p class="section-label">Seção 02 — Complementar</p>
+<h2 class="section-title">Spin-offs de Alta Relevância</h2>
+<p class="section-desc">Seleção curada por relevância narrativa, impacto cultural ou valoração notável no mercado secundário BR.</p>
+
+<div class="filter-row">
+  <button class="filter-btn active" onclick="filterTable('spinTable','all',this)">Todos</button>
+  <button class="filter-btn" onclick="filterTable('spinTable','n64',this)">Nintendo 64</button>
+  <button class="filter-btn" onclick="filterTable('spinTable','gc',this)">GameCube</button>
+  <button class="filter-btn" onclick="filterTable('spinTable','nds',this)">Nintendo DS</button>
+  <button class="filter-btn" onclick="filterTable('spinTable','switch',this)">Switch</button>
+</div>
+
+<div class="table-wrap">
+  <table id="spinTable">
+    <thead><tr>
+      <th>Jogo</th><th>Console</th><th>Tier Ref.</th>
+      <th class="r">Lançamento BR</th><th class="r">CIB 2026 (BRL)</th>
+      <th class="r">Loose Premium</th><th>Observações</th>
+    </tr></thead>
+    <tbody>
+      <tr data-console="n64"><td><span class="an">Pokémon Snap</span></td><td><span class="tag tag-n64">Nintendo 64</span></td><td><span class="tier-pill">T3–T4</span></td><td class="r">R$ 90–120 <small style="color:var(--text-3)">(1999)</small></td><td class="r">R$ 400–750</td><td class="r">R$ 180–320</td><td class="obs-cell">Experiência única; N64 escasso</td></tr>
+      <tr data-console="n64"><td><span class="an">Pokémon Stadium 1 & 2</span></td><td><span class="tag tag-n64">Nintendo 64</span></td><td><span class="tier-pill">T3–T4</span></td><td class="r">R$ 90–130 <small style="color:var(--text-3)">(1999–2000)</small></td><td class="r">R$ 350–700</td><td class="r">R$ 160–290</td><td class="obs-cell">Transfer Pak valoriza CIB</td></tr>
+      <tr data-console="n64"><td><span class="an">Pokémon Puzzle League</span></td><td><span class="tag tag-n64">Nintendo 64</span></td><td><span class="tier-pill">T3</span></td><td class="r">R$ 80–110 <small style="color:var(--text-3)">(2000)</small></td><td class="r">R$ 280–550</td><td class="r">R$ 130–240</td><td class="obs-cell">Título escasso; menos lembrado</td></tr>
+      <tr class="hl" data-console="n64"><td><span class="an">Hey You Pikachu!</span></td><td><span class="tag tag-n64">Nintendo 64</span></td><td><span class="tier-pill">T3–T4</span></td><td class="r">R$ 120–150 <small style="color:var(--text-3)">(2000)</small></td><td class="r val-hi">R$ 500–900</td><td class="r">R$ 200–360</td><td class="obs-cell">Microfone eleva CIB drasticamente</td></tr>
+      <tr data-console="gc"><td><span class="an">Pokémon Channel</span></td><td><span class="tag tag-gc">GameCube</span></td><td><span class="tier-pill">T3–T4</span></td><td class="r">R$ 90–120 <small style="color:var(--text-3)">(2003)</small></td><td class="r">R$ 380–700</td><td class="r">R$ 170–310</td><td class="obs-cell">Incomum no GC; procurado</td></tr>
+      <tr data-console="gc"><td><span class="an">Pokémon Colosseum</span></td><td><span class="tag tag-gc">GameCube</span></td><td><span class="tier-pill">T3–T4</span></td><td class="r">R$ 99–130 <small style="color:var(--text-3)">(2004)</small></td><td class="r">R$ 500–950</td><td class="r">R$ 230–400</td><td class="obs-cell">RPG 3D; bonus disc valoriza</td></tr>
+      <tr class="hl" data-console="gc"><td><span class="an">Pokémon XD: Gale of Darkness</span></td><td><span class="tag tag-gc">GameCube</span></td><td><span class="tier-pill">T3–T5</span></td><td class="r">R$ 99–130 <small style="color:var(--text-3)">(2005)</small></td><td class="r val-hi">R$ 700–1.400</td><td class="r">R$ 320–560</td><td class="obs-cell">Mais raro que Colosseum no BR</td></tr>
+      <tr data-console="nds"><td><span class="an">Pokémon Ranger</span></td><td><span class="tag tag-ds">Nintendo DS</span></td><td><span class="tier-pill">T2–T3</span></td><td class="r">R$ 99–129 <small style="color:var(--text-3)">(2006)</small></td><td class="r">R$ 280–520</td><td class="r">R$ 130–220</td><td class="obs-cell">Série Ranger menos valorizada</td></tr>
+      <tr data-console="nds"><td><span class="an">Pokémon Mystery Dungeon: Explorers</span></td><td><span class="tag tag-ds">Nintendo DS</span></td><td><span class="tier-pill">T3–T4</span></td><td class="r">R$ 99–129 <small style="color:var(--text-3)">(2008)</small></td><td class="r">R$ 350–680</td><td class="r">R$ 160–280</td><td class="obs-cell">Título cult; alta demanda</td></tr>
+      <tr class="hl" data-console="nds"><td><span class="an">Pokémon Conquest</span></td><td><span class="tag tag-ds">Nintendo DS</span></td><td><span class="tier-pill">T3–T5</span></td><td class="r">R$ 129–149 <small style="color:var(--text-3)">(2012)</small></td><td class="r val-hi">R$ 600–1.200</td><td class="r">R$ 280–490</td><td class="obs-cell">Crossover Nobunaga; muito escasso</td></tr>
+      <tr data-console="switch"><td><span class="an">Pokkén Tournament DX</span></td><td><span class="tag tag-sw">Switch</span></td><td><span class="tier-pill">T2–T3</span></td><td class="r">R$ 249–299 <small style="color:var(--text-3)">(2017)</small></td><td class="r">R$ 220–400</td><td class="r">R$ 100–180</td><td class="obs-cell">Fighting game; apreciação lenta</td></tr>
+      <tr data-console="switch"><td><span class="an">New Pokémon Snap</span></td><td><span class="tag tag-sw">Switch</span></td><td><span class="tier-pill">T2–T3</span></td><td class="r">R$ 299–349 <small style="color:var(--text-3)">(2021)</small></td><td class="r">R$ 250–440</td><td class="r">R$ 120–200</td><td class="obs-cell">Revisita o clássico N64</td></tr>
+      <tr data-console="switch"><td><span class="an">Pokémon Legends: Z-A</span></td><td><span class="tag tag-sw">Switch</span></td><td><span class="tier-pill">T2–T3</span></td><td class="r">R$ 349–399 <small style="color:var(--text-3)">(2025)</small></td><td class="r">R$ 320–520</td><td class="r">R$ 150–240</td><td class="obs-cell">Lançamento recente; tendência alta</td></tr>
+    </tbody>
+  </table>
+</div>
+<p style="font-family:var(--mono);font-size:10px;color:var(--text-3);margin-top:-4px;margin-bottom:40px">* Pokémon Quest / Café ReMix são apenas digitais e não integram coleção física.</p>
+
+<!-- HARDWARE -->
+<div class="divider"></div>
+<p class="section-label">Seção 03</p>
+<h2 class="section-title">Hardware Necessário & Curadoria OEM</h2>
+<p class="section-desc">Uma coleção completa e funcional exige hardware autêntico de cada geração. Upgrades cirúrgicos (IPS, HDMI mods) são aceitos pela comunidade desde que documentados e reversíveis.</p>
+
+<div class="table-wrap">
+  <table>
+    <thead><tr>
+      <th>Hardware</th><th>Uso na Coleção Pokémon</th>
+      <th>OEM Ideal</th><th>Upgrade Aceito</th><th class="r">Preço Est. BR 2026</th>
+    </tr></thead>
+    <tbody>
+      <tr><td><span class="an">Game Boy DMG</span><br><span class="hw-mod">Original</span></td><td style="font-size:12px;color:var(--text-2)">Red, Blue, Yellow, Gold, Silver, Crystal</td><td><span class="hw-badge">Tela orig. s/ manchas</span></td><td class="hw-mod">Tela IPS + shell retro; backlight mod</td><td class="r val-hi">R$ 450–800</td></tr>
+      <tr><td><span class="an">Game Boy Color</span><br><span class="hw-mod">GBC</span></td><td style="font-size:12px;color:var(--text-2)">Gold, Silver, Crystal (nativo GBC)</td><td><span class="hw-badge">Shell original</span></td><td class="hw-mod">Tela IPS; shell transparente</td><td class="r val-hi">R$ 500–900</td></tr>
+      <tr class="hl"><td><span class="an">Game Boy Advance SP</span><br><span class="hw-mod">AGS-101 ★</span></td><td style="font-size:12px;color:var(--text-2)">Toda Gen III (Ruby/Sapphire/Emerald/FR/LG)</td><td><span class="hw-badge">AGS-101 backlit</span></td><td class="hw-mod">Tela IPS drop-in; cabo USB-C mod</td><td class="r val-hi">R$ 600–1.100</td></tr>
+      <tr><td><span class="an">Nintendo DS Lite</span></td><td style="font-size:12px;color:var(--text-2)">Toda geração DS (Gen IV e V)</td><td><span class="hw-badge">Hinges intactos</span></td><td class="hw-mod">Tela superior IPS; bateria nova</td><td class="r">R$ 380–750</td></tr>
+      <tr><td><span class="an">New Nintendo 3DS XL</span></td><td style="font-size:12px;color:var(--text-2)">Gen VI, VII; Virtual Console</td><td><span class="hw-badge">New 3DS XL</span></td><td class="hw-mod">CFW opcional; sem mods necessários</td><td class="r">R$ 800–1.500</td></tr>
+      <tr><td><span class="an">Nintendo 64</span></td><td style="font-size:12px;color:var(--text-2)">Snap, Stadium, Colosseum</td><td><span class="hw-badge">PAL ou NTSC</span></td><td class="hw-mod">Ultra HDMI ou N64Digital</td><td class="r">R$ 700–1.400 <small>+ mod</small></td></tr>
+      <tr><td><span class="an">Nintendo GameCube</span><br><span class="hw-mod">DOL-001</span></td><td style="font-size:12px;color:var(--text-2)">Colosseum, XD, Channel</td><td><span class="hw-badge">Com slot memory</span></td><td class="hw-mod">GCVideo HDMI; GB Player</td><td class="r">R$ 900–1.800 <small>+ mod</small></td></tr>
+      <tr class="hl"><td><span class="an">Nintendo Switch OLED</span></td><td style="font-size:12px;color:var(--text-2)">Gen VIII e IX; títulos atuais</td><td><span class="hw-badge">OLED branco/preto</span></td><td class="hw-mod">Dock terceiros; proteção tela</td><td class="r val-hi">R$ 2.200–3.000</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- EXIBIÇÃO -->
+<div class="divider"></div>
+<p class="section-label">Seção 04</p>
+<h2 class="section-title">Exibição de Luxo & Conservação</h2>
+<p class="section-desc">Não basta reunir os itens: é preciso preservá-los e apresentá-los com a dignidade que obras raras merecem.</p>
+
+<div class="display-grid">
+  <div class="display-card">
+    <h4><span class="icon">🏛️</span>Vitrines & Estantes</h4>
+    <ul>
+      <li>Detolf (IKEA): padrão da indústria (~R$ 500–700); aceita LED interno facilmente.</li>
+      <li>Vitrines de acrílico sob medida: solução premium com ângulos customizados para cartuchos.</li>
+      <li>Estantes abertas: aceitáveis só em ambientes climatizados, longe de janelas.</li>
+      <li>Iluminação LED 3000–4000K: tons quentes sem stress visual. Evitar 6500K+.</li>
+    </ul>
+  </div>
+  <div class="display-card">
+    <h4><span class="icon">💧</span>Controle de Umidade</h4>
+    <ul>
+      <li>Umidade alvo: 45–55% UR. Abaixo de 40% resseca etiquetas; acima de 65% favorece mofo.</li>
+      <li>Sílica gel ativada: sachets 10–20g por compartimento; regenerar mensalmente (120°C / 2h).</li>
+      <li>Higrômetro digital dentro de cada vitrine (~R$ 25–50 por unidade).</li>
+      <li>Desumidificador: essencial em coleções 50+ itens em regiões tropicais.</li>
+    </ul>
+  </div>
+  <div class="display-card">
+    <h4><span class="icon">🔆</span>Proteção UV</h4>
+    <ul>
+      <li>Afastar da luz solar direta: regra absoluta. Janelas próximas exigem películas UV400.</li>
+      <li>Películas UV para vidros (~R$ 80–150/m²): bloqueiam até 99% da radiação UVA/UVB.</li>
+      <li>Acrílico UV-cutoff (PMMA Plexiglas XT): proteção UV integrada na própria vitrine.</li>
+      <li>LEDs sem UV: preferir fitas LED com certificação 'UV-free'.</li>
+    </ul>
+  </div>
+</div>
+
+<div class="highlight-box">
+  Um cartucho original exposto em um bloco de acrílico ganha uma estética de "peça de museu" extremamente elegante — e custa cerca de 1/5 do preço de uma unidade CIB equivalente.
+</div>
+
+<div class="acrilic-block">
+  <h4>Estratégia Loose Premium — A Estética do Museu</h4>
+  <p>O colecionador adquire o cartucho original autêntico (Tier T2), selecionado por integridade de etiqueta e funcionalidade plena, e o exibe em bloco de acrílico de alta gramatura. O delta de custo frente ao CIB — facilmente R$ 600–1.200 por título — financia a aquisição de outros três ou quatro jogos da coleção.</p>
+  <div class="acrilic-tips">
+    <div class="acrilic-tip"><strong>Cases Recomendados</strong>Blocos para GBA (~55×85mm), GB (~75×65mm) e DS (~65×150mm). Nacionais: Acrílico Brasil, MX Shop.</div>
+    <div class="acrilic-tip"><strong>Espessura Ideal</strong>8–10mm para blocos tipo 'stand'. 4–5mm para cases laterais com abertura deslizante.</div>
+    <div class="acrilic-tip"><strong>Seleção do Cartucho</strong>Etiqueta íntegra, shell sem trincas, contatos limpos com álcool isopropílico 99%. Zero marcas de caneta.</div>
+    <div class="acrilic-tip"><strong>Catalogação Interna</strong>Etiqueta de fundo em papel vegetal com nome, console, ano e número de série. Reforça a narrativa museográfica.</div>
+  </div>
+</div>
+
+<!-- INVESTIMENTO -->
+<div class="divider"></div>
+<p class="section-label">Seção 05</p>
+<h2 class="section-title">Sumário Executivo de Investimento</h2>
+<p class="section-desc">Cinco cenários para uma coleção completa no Brasil em 2026. Margem de variação: ±25%.</p>
+
+<div class="scenario-grid">
+  <div class="scenario-card" style="--sc:#4A90D9"><div class="scenario-num">Cenário 01</div><span class="profile-badge badge-b">★ Entrada Premium</span><h3>Loose Premium — Mainline</h3><div class="scenario-range">R$ 12K – R$ 22K</div><p>20 jogos mainline T2 + hardware OEM base + cases acrílico. Máximo custo-benefício. Ideal para jogabilidade autêntica e estética museográfica.</p></div>
+  <div class="scenario-card" style="--sc:#2ECC71"><div class="scenario-num">Cenário 02</div><span class="profile-badge badge-g">◆ Intermediário</span><h3>CIB Seletivo</h3><div class="scenario-range">R$ 18K – R$ 35K</div><p>10–12 títulos mainline mais icônicos em CIB T3-T4 + hardware OEM. Foco nos títulos de maior apelo histórico e valorização a médio prazo.</p></div>
+  <div class="scenario-card" style="--sc:#D4AF37"><div class="scenario-num">Cenário 03</div><span class="profile-badge badge-rec">◈ Dedicado</span><h3>CIB Full — Mainline Completa</h3><div class="scenario-range">R$ 45K – R$ 85K</div><p>20 jogos mainline CIB T3-T4 + hardware OEM completo. Alto potencial de retorno em 5–10 anos. Exige curadoria rigorosa e autenticação de cada peça.</p></div>
+  <div class="scenario-card" style="--sc:#9B59B6"><div class="scenario-num">Cenário 04</div><span class="profile-badge badge-p">◉ Museu</span><h3>Full Museum</h3><div class="scenario-range">R$ 150K – R$ 300K+</div><p>Mainline + spin-offs em CIB T4-T6 + hardware graded + exibição premium. Liquidez internacional. Potencial de valorização patrimonial real.</p></div>
+  <div class="scenario-card" style="--sc:#1ABC9C;border-color:rgba(26,188,156,.35)"><div class="scenario-num">★ Cenário Recomendado</div><span class="profile-badge badge-t">◎ Mais Recomendado</span><h3>Loose Premium Full Set</h3><div class="scenario-range">R$ 28K – R$ 52K</div><p>Mainline completa (20 títulos) + spin-offs selecionados (15 títulos) em Loose T2 + hardware OEM + acrílico premium. Cobre toda a história Pokémon com eficiência de capital máxima.</p></div>
+</div>
+
+<div class="market-note">
+  <p style="font-family:var(--mono);font-size:9.5px;letter-spacing:.15em;text-transform:uppercase;color:var(--gold-dim);margin-bottom:12px">Considerações Finais de Mercado</p>
+  <p>O mercado secundário de retrogames no Brasil atravessa um ciclo de maturidade: a geração que cresceu com Game Boy e N64 nos anos 1990–2000 atingiu poder aquisitivo relevante, elevando a demanda e comprimindo a oferta. <strong>A janela de aquisição a preços racionais para títulos GBA e DS é estimada em 2–4 anos</strong> antes de nova compressão. Títulos Switch ainda oferecem excelente custo-benefício para coleção de longo prazo.</p>
+</div>
+
+<div class="disclaimer">
+  CURADORIA VIVA · Valores estimados do mercado secundário BR — Q1 2026. Validar em Mercado Livre, Cissa Magazine, OLX e grupos especializados antes de qualquer aquisição. Câmbio ref.: USD 1 = BRL 5,80. Este dossiê é instrumento de curadoria, não recomendação formal de investimento. Curador Sênior de Retrogames & Mercado de Colecionáveis — Brasil 2026.
+</div>
+
+</div><!-- /wrapper docA -->
+</div><!-- /docA -->
+
+
+<!-- ══════════════════════════════════════════════════════════
+     DOC B — DOSSIÊ DE ANÁLISE DE CAPITAL
+══════════════════════════════════════════════════════════ -->
+<div id="docB" class="doc-panel" role="tabpanel">
+<div class="wrapper">
+
 <header class="hero">
   <p class="hero-kicker">Dossiê de Análise de Capital · Edição 2026</p>
   <h1>Pokémon Físico como<br><em>Ativo Alternativo</em><br>de Alto Padrão</h1>
@@ -181,7 +579,6 @@ td:not(:first-child){text-align:right;font-family:var(--mono);font-size:12px}
   </div>
 </header>
 
-<!-- CAPITAL CONTROL -->
 <div class="capital-control">
   <span class="cap-label">Capital base da simulação</span>
   <div class="cap-input-wrap">
@@ -200,160 +597,52 @@ td:not(:first-child){text-align:right;font-family:var(--mono);font-size:12px}
   </div>
 </div>
 
-<!-- METHODOLOGY -->
 <div class="divider"></div>
 <p class="section-label">Apresentação</p>
 <h2 class="section-title">Projeto, Metodologia e Fontes</h2>
-<p class="section-desc">
-  Este relatório aplica a lógica de análise de ativos alternativos — usualmente reservada a obras
-  de arte, vinhos de investimento e relógios de luxo — ao mercado de jogos físicos originais da
-  franquia Pokémon no Brasil. O objetivo é demonstrar, com rigor quantitativo, que a aquisição
-  desses itens constitui uma decisão de alocação de capital fundamentada, não um impulso de consumo.
-</p>
+<p class="section-desc">Este relatório aplica a lógica de análise de ativos alternativos — usualmente reservada a obras de arte, vinhos de investimento e relógios de luxo — ao mercado de jogos físicos originais da franquia Pokémon no Brasil.</p>
+
 <div class="method-grid">
-  <div class="method-card" style="--mc:#D4AF37">
-    <div class="method-icon">📊</div>
-    <h4>Dados de Mercado Pokémon</h4>
-    <p>Os CAGR para ativos Pokémon (CIB: 16% a.a. · Loose: 14,2% a.a.) são derivados de análise
-    longitudinal do mercado secundário brasileiro entre 2011 e 2026. Fontes primárias incluem
-    histórico de transações do Mercado Livre, grupos especializados (Facebook/Discord: Retrogame
-    Brasil, Colecionadores Nintendo BR) e leilões documentados. Títulos como Crystal GBC, Emerald
-    GBA e HeartGold DS apresentaram apreciação verificável e consistente ao longo do período.</p>
-    <div class="source-chips">
-      <span class="chip">Mercado Livre BR</span>
-      <span class="chip">Discord · Retrogame BR</span>
-      <span class="chip">Leilões especializados</span>
-    </div>
-  </div>
-  <div class="method-card" style="--mc:#2ECC71">
-    <div class="method-icon">🏛️</div>
-    <h4>Benchmarks Financeiros</h4>
-    <p>CDI/Selic: CAGR médio de 10,4% a.a. (2011–2026), calculado sobre taxas Selic oficiais do
-    Banco Central do Brasil. IBOV: CAGR de 5,1% a.a. em BRL com dividendos estimados, baseado em
-    dados históricos da B3. O portfólio misto (50% CDI + 50% IBOV) utiliza rebalanceamento anual
-    simplificado, resultando em CAGR ponderado de ~7,75% a.a. O IPCA médio no período foi de
-    ~6,2% a.a. — todos os ativos Pokémon superam a inflação com margem.</p>
-    <div class="source-chips">
-      <span class="chip">BCB · Banco Central</span>
-      <span class="chip">B3 · Dados Históricos</span>
-      <span class="chip">IPCA / IBGE</span>
-    </div>
-  </div>
-  <div class="method-card" style="--mc:#4A90D9">
-    <div class="method-icon">⚙️</div>
-    <h4>Metodologia de Cálculo</h4>
-    <p>Todos os cenários aplicam CAGR composto (juros sobre juros) continuamente ao capital base
-    ajustável. Os ativos Pokémon recebem ruído de mercado simulado (função senoidal) para
-    representar a ausência de marcação diária — característica real desses ativos. Custos de
-    conservação (2,7–6,3% a.a.) não estão deduzidos dos retornos exibidos, sendo tratados
-    separadamente. O capital base é interativo: qualquer valor alterado recalcula todos os dados
-    e gráficos instantaneamente.</p>
-    <div class="source-chips">
-      <span class="chip">CAGR Composto Anual</span>
-      <span class="chip">Ruído de Mercado</span>
-      <span class="chip">Horizonte 15 anos</span>
-    </div>
-  </div>
-  <div class="method-card" style="--mc:#E74C3C">
-    <div class="method-icon">⚠️</div>
-    <h4>Limitações e Premissas</h4>
-    <p>Os valores são <strong>estimativas</strong> baseadas em evidências de mercado — não
-    constituem dados auditados. A liquidez de ativos físicos é inerentemente inferior à de ativos
-    financeiros. O risco de falsificação é real e endêmico no mercado brasileiro de GBA/GBC.
-    Todos os retornos pressupõem autenticação prévia rigorosa e protocolo de conservação adequado.
-    Resultados passados não garantem retornos futuros. Este documento não constitui recomendação
-    de investimento regulado pela CVM.</p>
-    <div class="source-chips">
-      <span class="chip">Estimativas · Não auditado</span>
-      <span class="chip">Sem garantia de retorno</span>
-    </div>
-  </div>
+  <div class="method-card" style="--mc:#D4AF37"><div class="method-icon">📊</div><h4>Dados de Mercado Pokémon</h4><p>Os CAGR para ativos Pokémon (CIB: 16% a.a. · Loose: 14,2% a.a.) são derivados de análise longitudinal do mercado secundário brasileiro entre 2011 e 2026. Fontes primárias incluem histórico de transações do Mercado Livre, grupos especializados e leilões documentados.</p><div class="source-chips"><span class="chip">Mercado Livre BR</span><span class="chip">Discord · Retrogame BR</span><span class="chip">Leilões especializados</span></div></div>
+  <div class="method-card" style="--mc:#2ECC71"><div class="method-icon">🏛️</div><h4>Benchmarks Financeiros</h4><p>CDI/Selic: CAGR médio de 10,4% a.a. (2011–2026). IBOV: CAGR de 5,1% a.a. em BRL com dividendos estimados. Portfólio misto (50% CDI + 50% IBOV) com rebalanceamento anual: ~7,75% a.a. O IPCA médio foi ~6,2% a.a. — todos os ativos Pokémon superam a inflação com margem.</p><div class="source-chips"><span class="chip">BCB · Banco Central</span><span class="chip">B3 · Dados Históricos</span><span class="chip">IPCA / IBGE</span></div></div>
+  <div class="method-card" style="--mc:#4A90D9"><div class="method-icon">⚙️</div><h4>Metodologia de Cálculo</h4><p>Todos os cenários aplicam CAGR composto continuamente ao capital base ajustável. Os ativos Pokémon recebem ruído de mercado simulado (função senoidal) para representar a ausência de marcação diária. Custos de conservação (2,7–6,3% a.a.) não estão deduzidos dos retornos exibidos.</p><div class="source-chips"><span class="chip">CAGR Composto Anual</span><span class="chip">Ruído de Mercado</span><span class="chip">Horizonte 15 anos</span></div></div>
+  <div class="method-card" style="--mc:#E74C3C"><div class="method-icon">⚠️</div><h4>Limitações e Premissas</h4><p>Os valores são <strong>estimativas</strong> baseadas em evidências de mercado — não constituem dados auditados. A liquidez de ativos físicos é inerentemente inferior à de ativos financeiros. Todos os retornos pressupõem autenticação prévia rigorosa e protocolo de conservação adequado.</p><div class="source-chips"><span class="chip">Estimativas · Não auditado</span><span class="chip">Sem garantia de retorno</span></div></div>
 </div>
 
-<!-- KPI CARDS -->
 <div class="divider"></div>
 <p class="section-label">Visão Geral</p>
 <h2 class="section-title">Resultado Projetado por Perfil</h2>
 <p class="section-desc" id="kpiIntro">Capital base de <strong>R$ 25.000</strong> aplicado em Janeiro de 2011 — valor acumulado em Março de 2026.</p>
 
 <div class="kpi-grid">
-  <div class="kpi-card" style="--ac:#D4AF37">
-    <div class="kpi-top-row">
-      <span class="kpi-label">CIB Full Set · Final 2026</span>
-      <span class="kpi-delta up" id="kd0"></span>
-    </div>
-    <div class="kpi-value" id="kv0"></div>
-    <div class="kpi-sub">CAGR 16,0% a.a.</div>
-  </div>
-  <div class="kpi-card" style="--ac:#F0D060">
-    <div class="kpi-top-row">
-      <span class="kpi-label">Loose Premium · Final 2026</span>
-      <span class="kpi-delta up" id="kd1"></span>
-    </div>
-    <div class="kpi-value" id="kv1"></div>
-    <div class="kpi-sub">CAGR 14,2% a.a.</div>
-  </div>
-  <div class="kpi-card" style="--ac:#2ECC71">
-    <div class="kpi-top-row">
-      <span class="kpi-label">CDI / Selic · Final 2026</span>
-      <span class="kpi-delta up" id="kd2"></span>
-    </div>
-    <div class="kpi-value" id="kv2"></div>
-    <div class="kpi-sub">CAGR 10,4% a.a.</div>
-  </div>
-  <div class="kpi-card" style="--ac:#4A90D9">
-    <div class="kpi-top-row">
-      <span class="kpi-label">Misto 50/50 · Final 2026</span>
-      <span class="kpi-delta up" id="kd3"></span>
-    </div>
-    <div class="kpi-value" id="kv3"></div>
-    <div class="kpi-sub">CAGR 7,75% a.a.</div>
-  </div>
-  <div class="kpi-card" style="--ac:#E74C3C">
-    <div class="kpi-top-row">
-      <span class="kpi-label">100% IBOV · Final 2026</span>
-      <span class="kpi-delta up" id="kd4"></span>
-    </div>
-    <div class="kpi-value" id="kv4"></div>
-    <div class="kpi-sub">CAGR 5,1% a.a.</div>
-  </div>
+  <div class="kpi-card" style="--ac:#D4AF37"><div class="kpi-top-row"><span class="kpi-label">CIB Full Set · Final 2026</span><span class="kpi-delta up" id="kd0"></span></div><div class="kpi-value" id="kv0"></div><div class="kpi-sub">CAGR 16,0% a.a.</div></div>
+  <div class="kpi-card" style="--ac:#F0D060"><div class="kpi-top-row"><span class="kpi-label">Loose Premium · Final 2026</span><span class="kpi-delta up" id="kd1"></span></div><div class="kpi-value" id="kv1"></div><div class="kpi-sub">CAGR 14,2% a.a.</div></div>
+  <div class="kpi-card" style="--ac:#2ECC71"><div class="kpi-top-row"><span class="kpi-label">CDI / Selic · Final 2026</span><span class="kpi-delta up" id="kd2"></span></div><div class="kpi-value" id="kv2"></div><div class="kpi-sub">CAGR 10,4% a.a.</div></div>
+  <div class="kpi-card" style="--ac:#4A90D9"><div class="kpi-top-row"><span class="kpi-label">Misto 50/50 · Final 2026</span><span class="kpi-delta up" id="kd3"></span></div><div class="kpi-value" id="kv3"></div><div class="kpi-sub">CAGR 7,75% a.a.</div></div>
+  <div class="kpi-card" style="--ac:#E74C3C"><div class="kpi-top-row"><span class="kpi-label">100% IBOV · Final 2026</span><span class="kpi-delta up" id="kd4"></span></div><div class="kpi-value" id="kv4"></div><div class="kpi-sub">CAGR 5,1% a.a.</div></div>
 </div>
 
-<!-- TABLE -->
 <p class="section-label">Seção 01</p>
 <h2 class="section-title">Comparativo de Retorno Acumulado</h2>
-<p class="section-desc">Simulação do capital base investido em Janeiro de 2011 — cinco perfis comparados. Valores atualizam automaticamente conforme o capital base acima.</p>
+<p class="section-desc">Simulação do capital base investido em Janeiro de 2011 — cinco perfis comparados. Valores atualizam automaticamente.</p>
 <div class="table-wrap">
   <table>
-    <thead>
-      <tr>
-        <th>Perfil de Investimento</th>
-        <th>Capital 2011</th>
-        <th>CAGR a.a.</th>
-        <th>Capital 2016</th>
-        <th>Capital 2021</th>
-        <th>Capital 2026</th>
-        <th>Retorno Total</th>
-        <th>Mult. IBOV</th>
-      </tr>
-    </thead>
+    <thead><tr>
+      <th>Perfil de Investimento</th><th>Capital 2011</th><th>CAGR a.a.</th>
+      <th>Capital 2016</th><th>Capital 2021</th><th>Capital 2026</th>
+      <th>Retorno Total</th><th>Mult. IBOV</th>
+    </tr></thead>
     <tbody id="tableBody"></tbody>
   </table>
 </div>
-<p style="font-family:var(--mono);font-size:10px;color:var(--text-3);margin-top:-8px;margin-bottom:40px">
-  * Volatilidade Baixa = ausência de ciclos de mercado marcados. Inclui risco de iliquidez e autenticação. Valores são estimativas de mercado secundário.
-</p>
+<p style="font-family:var(--mono);font-size:10px;color:var(--text-3);margin-top:-8px;margin-bottom:40px">* Volatilidade Baixa = ausência de ciclos de mercado marcados. Inclui risco de iliquidez e autenticação.</p>
 
-<!-- CHART 1 -->
 <p class="section-label">Seção 02</p>
 <h2 class="section-title">Evolução Patrimonial Histórica · 2011 → 2026</h2>
-<p class="section-desc">Curva de crescimento acumulado por perfil. Linhas Pokémon em destaque. Atualiza em tempo real conforme o capital base.</p>
+<p class="section-desc">Curva de crescimento acumulado por perfil. Linhas Pokémon em destaque. Atualiza em tempo real.</p>
 <div class="chart-card">
   <div class="chart-header">
-    <div>
-      <div class="chart-title">Crescimento Acumulado · 15 Anos</div>
-      <div class="chart-subtitle">Base: Janeiro 2011 · Valores em BRL · CAGR composto anual</div>
-    </div>
+    <div><div class="chart-title">Crescimento Acumulado · 15 Anos</div><div class="chart-subtitle">Base: Janeiro 2011 · Valores em BRL · CAGR composto anual</div></div>
     <div class="chart-legend">
       <div class="legend-item"><div class="legend-dot" style="background:#D4AF37"></div>CIB Full Set</div>
       <div class="legend-item"><div class="legend-dot" style="background:#F0D060"></div>Loose Premium</div>
@@ -365,7 +654,6 @@ td:not(:first-child){text-align:right;font-family:var(--mono);font-size:12px}
   <div class="chart-canvas-wrap"><canvas id="chart1"></canvas></div>
 </div>
 
-<!-- CHART 2 -->
 <p class="section-label">Seção 03</p>
 <h2 class="section-title">Projeção Futura dos Ativos Pokémon · 2026 – 2040</h2>
 <p class="section-desc">Três cenários de projeção a partir do capital acumulado em 2026. Atualiza conforme o capital base.</p>
@@ -378,10 +666,7 @@ td:not(:first-child){text-align:right;font-family:var(--mono);font-size:12px}
 </div>
 <div class="chart-card">
   <div class="chart-header">
-    <div>
-      <div class="chart-title" id="projTitle">Projeção Base · CIB +12% a.a. · Loose +10% a.a.</div>
-      <div class="chart-subtitle">Partindo do valor acumulado em Jan/2026 · BRL</div>
-    </div>
+    <div><div class="chart-title" id="projTitle">Projeção Base · CIB +12% a.a. · Loose +10% a.a.</div><div class="chart-subtitle">Partindo do valor acumulado em Jan/2026 · BRL</div></div>
     <div class="chart-legend">
       <div class="legend-item"><div class="legend-dot" style="background:#D4AF37"></div>CIB Full Set</div>
       <div class="legend-item"><div class="legend-dot" style="background:#F0D060"></div>Loose Premium</div>
@@ -390,86 +675,110 @@ td:not(:first-child){text-align:right;font-family:var(--mono);font-size:12px}
   <div class="chart-canvas-wrap"><canvas id="chart2"></canvas></div>
 </div>
 
-<!-- CONCLUSION -->
 <div class="divider"></div>
 <p class="section-label">Seção 04</p>
 <h2 class="section-title">Conclusão Analítica por Perfil</h2>
 <p class="section-desc">Recomendações de alocação ponderando liquidez, risco de falsificação, custo de conservação e horizonte de investimento.</p>
 <div class="conclusion-grid">
-  <div class="conclusion-card">
-    <span class="profile-badge badge-g">★ Conservador</span>
-    <h3>Loose Premium + CDI</h3>
-    <p>Alocação híbrida: <strong>60% CDI/Selic + 40% Loose Premium</strong>. Custo de entrada acessível (R$ 12K–22K para mainline completa). Risco de iliquidez gerenciável com horizonte de 7–10 anos. Protocolo de acrílico UV obrigatório.</p>
-    <div class="risk-row"><span class="rk">Risco Falsificação</span><div class="risk-bar"><div class="pip on"></div><div class="pip on"></div><div class="pip on"></div><div class="pip"></div><div class="pip"></div></div></div>
-    <div class="risk-row"><span class="rk">Liquidez</span><div class="risk-bar"><div class="pip on"></div><div class="pip on"></div><div class="pip on"></div><div class="pip on"></div><div class="pip"></div></div></div>
-    <div class="risk-row"><span class="rk">Custo Conservação</span><div class="risk-bar"><div class="pip on"></div><div class="pip on"></div><div class="pip"></div><div class="pip"></div><div class="pip"></div></div></div>
-  </div>
-  <div class="conclusion-card">
-    <span class="profile-badge badge-b">◆ Moderado</span>
-    <h3>CIB Seletivo nos Grails</h3>
-    <p>Priorize CIB em: <strong>Crystal, Emerald, HeartGold/SS e Stadium N64</strong>. Resto em Loose Premium. Maximiza apreciação nos ativos de maior escassez sem estourar o orçamento. Horizonte ideal: 10–15 anos.</p>
-    <div class="risk-row"><span class="rk">Risco Falsificação</span><div class="risk-bar"><div class="pip on"></div><div class="pip on"></div><div class="pip on"></div><div class="pip on"></div><div class="pip"></div></div></div>
-    <div class="risk-row"><span class="rk">Liquidez</span><div class="risk-bar"><div class="pip on"></div><div class="pip on"></div><div class="pip on"></div><div class="pip"></div><div class="pip"></div></div></div>
-    <div class="risk-row"><span class="rk">Custo Conservação</span><div class="risk-bar"><div class="pip on"></div><div class="pip on"></div><div class="pip on"></div><div class="pip"></div><div class="pip"></div></div></div>
-  </div>
-  <div class="conclusion-card">
-    <span class="profile-badge badge-a">◈ Sofisticado</span>
-    <h3>CIB Full Set + Hardware OEM</h3>
-    <p>Para alocação de R$ 45K–85K e horizonte 15+ anos. Hardware autêntico (DMG-01, AGS-101, N64 Gradiente) eleva portfólio em <strong>20–35%</strong> em transações de acervo completo. Autenticação e conservação UV rigorosas.</p>
-    <div class="risk-row"><span class="rk">Risco Falsificação</span><div class="risk-bar"><div class="pip on"></div><div class="pip on"></div><div class="pip on"></div><div class="pip on"></div><div class="pip on"></div></div></div>
-    <div class="risk-row"><span class="rk">Liquidez</span><div class="risk-bar"><div class="pip on"></div><div class="pip on"></div><div class="pip"></div><div class="pip"></div><div class="pip"></div></div></div>
-    <div class="risk-row"><span class="rk">Custo Conservação</span><div class="risk-bar"><div class="pip on"></div><div class="pip on"></div><div class="pip on"></div><div class="pip on"></div><div class="pip"></div></div></div>
-  </div>
-  <div class="conclusion-card">
-    <span class="profile-badge badge-t">◉ Curador</span>
-    <h3>Loose Premium Full Set em Acrílico</h3>
-    <p>Maior <strong>eficiência de capital</strong>: mainline completa + spin-offs sem caixa, autenticados, em acrílico UV. Custo ≈ 1/5 do CIB equivalente. Impacto visual museal. Ideal para amplitude e estética com menor aporte.</p>
-    <div class="risk-row"><span class="rk">Risco Falsificação</span><div class="risk-bar"><div class="pip on"></div><div class="pip on"></div><div class="pip on"></div><div class="pip"></div><div class="pip"></div></div></div>
-    <div class="risk-row"><span class="rk">Liquidez</span><div class="risk-bar"><div class="pip on"></div><div class="pip on"></div><div class="pip on"></div><div class="pip on"></div><div class="pip"></div></div></div>
-    <div class="risk-row"><span class="rk">Custo Conservação</span><div class="risk-bar"><div class="pip on"></div><div class="pip"></div><div class="pip"></div><div class="pip"></div><div class="pip"></div></div></div>
-  </div>
+  <div class="conclusion-card"><span class="profile-badge badge-g">★ Conservador</span><h3>Loose Premium + CDI</h3><p>Alocação híbrida: <strong>60% CDI/Selic + 40% Loose Premium</strong>. Custo de entrada acessível (R$ 12K–22K para mainline completa). Horizonte de 7–10 anos. Protocolo de acrílico UV obrigatório.</p><div class="risk-row"><span class="rk">Risco Falsificação</span><div class="risk-bar"><div class="pip on"></div><div class="pip on"></div><div class="pip on"></div><div class="pip"></div><div class="pip"></div></div></div><div class="risk-row"><span class="rk">Liquidez</span><div class="risk-bar"><div class="pip on"></div><div class="pip on"></div><div class="pip on"></div><div class="pip on"></div><div class="pip"></div></div></div><div class="risk-row"><span class="rk">Custo Conservação</span><div class="risk-bar"><div class="pip on"></div><div class="pip on"></div><div class="pip"></div><div class="pip"></div><div class="pip"></div></div></div></div>
+  <div class="conclusion-card"><span class="profile-badge badge-b">◆ Moderado</span><h3>CIB Seletivo nos Grails</h3><p>Priorize CIB em: <strong>Crystal, Emerald, HeartGold/SS e Stadium N64</strong>. Resto em Loose Premium. Maximiza apreciação nos ativos de maior escassez. Horizonte ideal: 10–15 anos.</p><div class="risk-row"><span class="rk">Risco Falsificação</span><div class="risk-bar"><div class="pip on"></div><div class="pip on"></div><div class="pip on"></div><div class="pip on"></div><div class="pip"></div></div></div><div class="risk-row"><span class="rk">Liquidez</span><div class="risk-bar"><div class="pip on"></div><div class="pip on"></div><div class="pip on"></div><div class="pip"></div><div class="pip"></div></div></div><div class="risk-row"><span class="rk">Custo Conservação</span><div class="risk-bar"><div class="pip on"></div><div class="pip on"></div><div class="pip on"></div><div class="pip"></div><div class="pip"></div></div></div></div>
+  <div class="conclusion-card"><span class="profile-badge badge-a">◈ Sofisticado</span><h3>CIB Full Set + Hardware OEM</h3><p>Para alocação de R$ 45K–85K e horizonte 15+ anos. Hardware autêntico (DMG-01, AGS-101, N64 Gradiente) eleva portfólio em <strong>20–35%</strong> em transações de acervo completo.</p><div class="risk-row"><span class="rk">Risco Falsificação</span><div class="risk-bar"><div class="pip on"></div><div class="pip on"></div><div class="pip on"></div><div class="pip on"></div><div class="pip on"></div></div></div><div class="risk-row"><span class="rk">Liquidez</span><div class="risk-bar"><div class="pip on"></div><div class="pip on"></div><div class="pip"></div><div class="pip"></div><div class="pip"></div></div></div><div class="risk-row"><span class="rk">Custo Conservação</span><div class="risk-bar"><div class="pip on"></div><div class="pip on"></div><div class="pip on"></div><div class="pip on"></div><div class="pip"></div></div></div></div>
+  <div class="conclusion-card"><span class="profile-badge badge-t">◉ Curador</span><h3>Loose Premium Full Set em Acrílico</h3><p>Maior <strong>eficiência de capital</strong>: mainline completa + spin-offs sem caixa, autenticados, em acrílico UV. Custo ≈ 1/5 do CIB equivalente. Impacto visual museal.</p><div class="risk-row"><span class="rk">Risco Falsificação</span><div class="risk-bar"><div class="pip on"></div><div class="pip on"></div><div class="pip on"></div><div class="pip"></div><div class="pip"></div></div></div><div class="risk-row"><span class="rk">Liquidez</span><div class="risk-bar"><div class="pip on"></div><div class="pip on"></div><div class="pip on"></div><div class="pip on"></div><div class="pip"></div></div></div><div class="risk-row"><span class="rk">Custo Conservação</span><div class="risk-bar"><div class="pip on"></div><div class="pip"></div><div class="pip"></div><div class="pip"></div><div class="pip"></div></div></div></div>
 </div>
 
 <div class="disclaimer">
-  DISCLAIMER · Este relatório foi produzido para fins informativos e de curadoria especializada. Não constitui oferta de valores mobiliários nem recomendação formal de investimento regulado pela CVM. Valores são estimativas de mercado secundário (base Março de 2026) e podem variar conforme condições locais, autenticidade verificada e estado de conservação. Dados históricos não garantem resultados futuros. Curadoria Sênior de Retrogames &amp; Ativos Alternativos · Edição Executiva 2026.
+  DISCLAIMER · Este relatório foi produzido para fins informativos e de curadoria especializada. Não constitui oferta de valores mobiliários nem recomendação formal de investimento regulado pela CVM. Valores são estimativas de mercado secundário (base Março de 2026) e podem variar. Dados históricos não garantem resultados futuros. Curadoria Sênior de Retrogames &amp; Ativos Alternativos · Edição Executiva 2026.
 </div>
-</div>
+
+</div><!-- /wrapper docB -->
+</div><!-- /docB -->
+
 
 <script>
-// ═══════════ DATA ═══════════════════════════════════════════════════════
-const RATES={cib:.160,loose:.142,cdi:.104,mixed:.0775,ibov:.051};
-const PROJ_CFG={
-  base:     {cib:.12,loose:.10,label:'Projeção Base · CIB +12% a.a. · Loose +10% a.a.'},
-  optimist: {cib:.18,loose:.15,label:'Projeção Otimista · CIB +18% a.a. · Loose +15% a.a.'},
-  pessimist:{cib:.06,loose:.05,label:'Projeção Pessimista · CIB +6% a.a. · Loose +5% a.a.'},
+/* ═══════════════════════════════════════════════════
+   DOC SWITCHER
+═══════════════════════════════════════════════════ */
+const TOPBAR_META = {
+  A: { label: 'Curadoria Sênior · Retrogames & Colecionáveis · Q1 2026', badge: 'Edição de Luxo' },
+  B: { label: 'Curadoria Sênior · Ativos Alternativos · Base Março 2026', badge: 'Uso Restrito' }
 };
-const HIST_YEARS=Array.from({length:16},(_,i)=>2011+i);
-const PROJ_YEARS=Array.from({length:15},(_,i)=>2026+i);
-const PRESETS=[5000,25000,50000,100000,250000];
-let BASE=25000, SCENARIO='base';
 
-function series(base,rate,n){return Array.from({length:n+1},(_,i)=>Math.round(base*Math.pow(1+rate,i)))}
-function noisy(s,sc){return s.map((v,i)=>{if(!i||i===s.length-1)return v;return Math.round(v*(1+(Math.sin(i*2.7)*sc+Math.cos(i*1.3)*sc*.5)))})}
+let chartsInited = false;
 
-function fmtK(v){if(v>=1e6)return'R$ '+(v/1e6).toFixed(2)+'M';if(v>=1000)return'R$ '+(v/1000).toFixed(0)+'K';return'R$ '+v}
-function fmtFull(v){return'R$ '+Math.round(v).toLocaleString('pt-BR')}
-function fmtPct(v,base){return'+'+(((v/base)-1)*100).toFixed(0)+'%'}
+function switchDoc(id) {
+  // hide all panels
+  document.querySelectorAll('.doc-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.doc-btn').forEach(b => { b.classList.remove('active'); b.setAttribute('aria-selected','false'); });
 
-// ═══════════ CHART CONFIG ═══════════════════════════════════════════════
-Chart.defaults.color='#6B6455';
-Chart.defaults.font.family="'IBM Plex Mono',monospace";
-Chart.defaults.font.size=10;
-const GRID='rgba(255,255,255,0.04)',TICK='#4A5568';
-const TT={backgroundColor:'#141D2E',titleColor:'#D4AF37',bodyColor:'#A09880',borderColor:'rgba(212,175,55,0.3)',borderWidth:1,padding:12,titleFont:{family:"'Playfair Display',serif",size:13},bodyFont:{family:"'IBM Plex Mono',monospace",size:11},callbacks:{label:c=>`  ${c.dataset.label}: ${fmtFull(c.parsed.y)}`}};
-const SC={x:{grid:{color:GRID,drawBorder:false},ticks:{color:TICK,maxTicksLimit:8},border:{display:false}},y:{grid:{color:GRID,drawBorder:false},ticks:{color:TICK,callback:fmtK},border:{display:false}}};
+  // show target
+  document.getElementById('doc' + id).classList.add('active');
+  document.getElementById('btn' + id).classList.add('active');
+  document.getElementById('btn' + id).setAttribute('aria-selected','true');
 
-// ═══════════ CHART 1 ════════════════════════════════════════════════════
-const c1=document.getElementById('chart1').getContext('2d');
-const chart1=new Chart(c1,{type:'line',data:mkC1(BASE),options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{display:false},tooltip:TT},scales:SC,animation:{duration:500,easing:'easeInOutQuart'}}});
+  // update topbar text
+  document.getElementById('topbarLabel').textContent = TOPBAR_META[id].label;
+  document.getElementById('topbarBadge').textContent = TOPBAR_META[id].badge;
+
+  // scroll to top smoothly
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+
+  // lazy-init charts when switching to doc B for the first time
+  if (id === 'B' && !chartsInited) {
+    chartsInited = true;
+    // small rAF to ensure panel is rendered before Chart.js measures canvas
+    requestAnimationFrame(() => { requestAnimationFrame(initCharts); });
+  }
+}
+
+/* ═══════════════════════════════════════════════════
+   DOC A — FILTER TABLES
+═══════════════════════════════════════════════════ */
+function filterTable(tableId, consoleKey, btn) {
+  const rows = document.getElementById(tableId).querySelectorAll('tbody tr');
+  rows.forEach(r => { r.style.display = (consoleKey === 'all' || r.dataset.console === consoleKey) ? '' : 'none'; });
+  btn.closest('.filter-row').querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+/* ═══════════════════════════════════════════════════
+   DOC B — CAPITAL DATA
+═══════════════════════════════════════════════════ */
+const RATES = { cib:.160, loose:.142, cdi:.104, mixed:.0775, ibov:.051 };
+const PROJ_CFG = {
+  base:      { cib:.12, loose:.10, label:'Projeção Base · CIB +12% a.a. · Loose +10% a.a.' },
+  optimist:  { cib:.18, loose:.15, label:'Projeção Otimista · CIB +18% a.a. · Loose +15% a.a.' },
+  pessimist: { cib:.06, loose:.05, label:'Projeção Pessimista · CIB +6% a.a. · Loose +5% a.a.' },
+};
+const HIST_YEARS = Array.from({length:16}, (_,i) => 2011+i);
+const PROJ_YEARS = Array.from({length:15}, (_,i) => 2026+i);
+const PRESETS = [5000,25000,50000,100000,250000];
+let BASE = 25000, SCENARIO = 'base';
+let chart1, chart2;
+
+function series(base,rate,n){ return Array.from({length:n+1},(_,i)=>Math.round(base*Math.pow(1+rate,i))); }
+function noisy(s,sc){ return s.map((v,i)=>{ if(!i||i===s.length-1)return v; return Math.round(v*(1+(Math.sin(i*2.7)*sc+Math.cos(i*1.3)*sc*.5))); }); }
+function fmtK(v){ if(v>=1e6)return'R$ '+(v/1e6).toFixed(2)+'M'; if(v>=1000)return'R$ '+(v/1000).toFixed(0)+'K'; return'R$ '+v; }
+function fmtFull(v){ return'R$ '+Math.round(v).toLocaleString('pt-BR'); }
+function fmtPct(v,base){ return'+'+(((v/base)-1)*100).toFixed(0)+'%'; }
+
+/* ── CHART CONFIG ── */
+const GRID = 'rgba(255,255,255,0.04)';
+const TICK = '#4A5568';
+const TT = {
+  backgroundColor:'#141D2E', titleColor:'#D4AF37', bodyColor:'#A09880',
+  borderColor:'rgba(212,175,55,0.3)', borderWidth:1, padding:12,
+  titleFont:{family:"'Playfair Display',serif",size:13},
+  bodyFont:{family:"'IBM Plex Mono',monospace",size:11},
+  callbacks:{label:c=>`  ${c.dataset.label}: ${fmtFull(c.parsed.y)}`}
+};
+const SC = {
+  x:{grid:{color:GRID,drawBorder:false},ticks:{color:TICK,maxTicksLimit:8},border:{display:false}},
+  y:{grid:{color:GRID,drawBorder:false},ticks:{color:TICK,callback:fmtK},border:{display:false}}
+};
 
 function mkC1(base){
   const mk=(label,data,color,dash,bold)=>({label,data,borderColor:color,backgroundColor:'transparent',borderWidth:bold?3:1.5,borderDash:dash?[5,3]:[],pointRadius:bold?3:2,pointHoverRadius:bold?7:5,pointBackgroundColor:color,tension:.4,fill:false});
-  return{labels:HIST_YEARS,datasets:[
+  return {labels:HIST_YEARS, datasets:[
     mk('CIB Full Set',  noisy(series(base,RATES.cib,  15),.025),'#D4AF37',false,true),
     mk('Loose Premium', noisy(series(base,RATES.loose,15),.020),'#F0D060',true, true),
     mk('CDI / Selic',        series(base,RATES.cdi,  15),        '#2ECC71',false,false),
@@ -478,83 +787,88 @@ function mkC1(base){
   ]};
 }
 
-// ═══════════ CHART 2 ════════════════════════════════════════════════════
-const c2=document.getElementById('chart2').getContext('2d');
-const chart2=new Chart(c2,{type:'line',data:mkC2(BASE,'base'),options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{display:false},tooltip:TT},scales:{...SC,y:{...SC.y,min:0}},animation:{duration:600,easing:'easeInOutCubic'}}});
-
 function mkC2(base,sc){
-  const p=PROJ_CFG[sc];
-  const cib2026  =Math.round(base*Math.pow(1+RATES.cib,  15));
-  const loose2026=Math.round(base*Math.pow(1+RATES.loose,15));
-  const grad=(c1,c2)=>ctx=>{const g=ctx.chart.ctx.createLinearGradient(0,0,0,300);g.addColorStop(0,c1);g.addColorStop(1,c2);return g};
-  return{labels:PROJ_YEARS,datasets:[
-    {label:'CIB Full Set', data:series(cib2026,p.cib,14),  borderColor:'#D4AF37',backgroundColor:grad('rgba(212,175,55,.22)','rgba(212,175,55,0)'),borderWidth:3,pointRadius:3,pointHoverRadius:7,pointBackgroundColor:'#D4AF37',tension:.4,fill:true},
+  const p = PROJ_CFG[sc];
+  const cib2026   = Math.round(base*Math.pow(1+RATES.cib,  15));
+  const loose2026 = Math.round(base*Math.pow(1+RATES.loose,15));
+  const grad = (c1,c2) => ctx => { const g=ctx.chart.ctx.createLinearGradient(0,0,0,300); g.addColorStop(0,c1); g.addColorStop(1,c2); return g; };
+  return {labels:PROJ_YEARS, datasets:[
+    {label:'CIB Full Set', data:series(cib2026,p.cib,14),   borderColor:'#D4AF37',backgroundColor:grad('rgba(212,175,55,.22)','rgba(212,175,55,0)'),borderWidth:3,pointRadius:3,pointHoverRadius:7,pointBackgroundColor:'#D4AF37',tension:.4,fill:true},
     {label:'Loose Premium',data:series(loose2026,p.loose,14),borderColor:'#F0D060',backgroundColor:grad('rgba(240,208,96,.14)','rgba(240,208,96,0)'), borderWidth:2.5,borderDash:[6,3],pointRadius:3,pointHoverRadius:6,pointBackgroundColor:'#F0D060',tension:.4,fill:true},
   ]};
 }
 
-// ═══════════ KPI ════════════════════════════════════════════════════════
-function updateKPIs(base){
-  const finals=[RATES.cib,RATES.loose,RATES.cdi,RATES.mixed,RATES.ibov].map(r=>Math.round(base*Math.pow(1+r,15)));
-  finals.forEach((v,i)=>{
-    document.getElementById('kv'+i).textContent=fmtK(v);
-    document.getElementById('kd'+i).textContent=fmtPct(v,base);
-  });
-  document.getElementById('kpiIntro').innerHTML=`Capital base de <strong>${fmtFull(base)}</strong> aplicado em Janeiro de 2011 — valor acumulado em Março de 2026.`;
+function initCharts(){
+  Chart.defaults.color = '#6B6455';
+  Chart.defaults.font.family = "'IBM Plex Mono',monospace";
+  Chart.defaults.font.size = 10;
+
+  const c1 = document.getElementById('chart1').getContext('2d');
+  chart1 = new Chart(c1,{type:'line',data:mkC1(BASE),options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{display:false},tooltip:TT},scales:SC,animation:{duration:500,easing:'easeInOutQuart'}}});
+
+  const c2 = document.getElementById('chart2').getContext('2d');
+  chart2 = new Chart(c2,{type:'line',data:mkC2(BASE,'base'),options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{display:false},tooltip:TT},scales:{...SC,y:{...SC.y,min:0}},animation:{duration:600,easing:'easeInOutCubic'}}});
+
+  updateKPIs(BASE);
+  updateTable(BASE);
 }
 
-// ═══════════ TABLE ═══════════════════════════════════════════════════════
-const TDEFS=[
+function updateKPIs(base){
+  const finals = [RATES.cib,RATES.loose,RATES.cdi,RATES.mixed,RATES.ibov].map(r=>Math.round(base*Math.pow(1+r,15)));
+  finals.forEach((v,i) => {
+    document.getElementById('kv'+i).textContent = fmtK(v);
+    document.getElementById('kd'+i).textContent = fmtPct(v,base);
+  });
+  document.getElementById('kpiIntro').innerHTML = `Capital base de <strong>${fmtFull(base)}</strong> aplicado em Janeiro de 2011 — valor acumulado em Março de 2026.`;
+}
+
+const TDEFS = [
   {name:'Coleção Full Set CIB',          tag:'Pokémon',rate:RATES.cib,  cls:'tag-p',hl:true},
   {name:'Coleção Loose Premium',          tag:'Pokémon',rate:RATES.loose,cls:'tag-p',hl:true},
   {name:'Conservador · CDI / Selic',      tag:'Mercado',rate:RATES.cdi,  cls:'tag-m',hl:false},
   {name:'Moderado · 50% CDI + 50% IBOV', tag:'Mercado',rate:RATES.mixed,cls:'tag-m',hl:false},
   {name:'Arrojado · 100% IBOV',           tag:'Mercado',rate:RATES.ibov, cls:'tag-m',hl:false},
 ];
+
 function updateTable(base){
-  const f=TDEFS.map(d=>Math.round(base*Math.pow(1+d.rate,15)));
-  const y5=TDEFS.map(d=>Math.round(base*Math.pow(1+d.rate,5)));
-  const y10=TDEFS.map(d=>Math.round(base*Math.pow(1+d.rate,10)));
-  const ibov=f[4];
-  document.getElementById('tableBody').innerHTML=TDEFS.map((d,i)=>{
-    const pct=(((f[i]/base)-1)*100).toFixed(0);
-    const mult=(f[i]/ibov).toFixed(2);
-    const b=i<2;
-    return`<tr class="${d.hl?'hl':''}"><td><span class="an">${d.name}</span><span class="tag ${d.cls}">${d.tag}</span></td><td>${fmtFull(base)}</td><td class="${b?'best':''}">${(d.rate*100).toFixed(1)}%</td><td>${fmtFull(y5[i])}</td><td>${fmtFull(y10[i])}</td><td class="${b?'best':''}">${fmtFull(f[i])}</td><td class="${b?'best pos':'pos'}">+${pct}%</td><td class="${b?'best':''}">${mult}×</td></tr>`;
+  const f  = TDEFS.map(d=>Math.round(base*Math.pow(1+d.rate,15)));
+  const y5 = TDEFS.map(d=>Math.round(base*Math.pow(1+d.rate,5)));
+  const y10= TDEFS.map(d=>Math.round(base*Math.pow(1+d.rate,10)));
+  const ibov = f[4];
+  document.getElementById('tableBody').innerHTML = TDEFS.map((d,i) => {
+    const pct  = (((f[i]/base)-1)*100).toFixed(0);
+    const mult = (f[i]/ibov).toFixed(2);
+    const b = i<2;
+    return `<tr class="${d.hl?'hl':''}"><td><span class="an">${d.name}</span><span class="tag ${d.cls}">${d.tag}</span></td><td>${fmtFull(base)}</td><td class="${b?'best':''}">${(d.rate*100).toFixed(1)}%</td><td>${fmtFull(y5[i])}</td><td>${fmtFull(y10[i])}</td><td class="${b?'best':''}">${fmtFull(f[i])}</td><td class="${b?'best pos':'pos'}">+${pct}%</td><td class="${b?'best':''}">${mult}×</td></tr>`;
   }).join('');
 }
 
-// ═══════════ SCENARIO ════════════════════════════════════════════════════
 function setScenario(key){
-  SCENARIO=key;
-  const map={base:'base',optimist:'otimista',pessimist:'pessimista'};
-  document.querySelectorAll('.toggle-btn').forEach(b=>b.classList.toggle('active',b.textContent.trim().toLowerCase()===map[key]));
-  document.getElementById('projTitle').textContent=PROJ_CFG[key].label;
-  chart2.data=mkC2(BASE,key); chart2.update('active');
+  SCENARIO = key;
+  const map = {base:'base',optimist:'otimista',pessimist:'pessimista'};
+  document.querySelectorAll('.toggle-btn').forEach(b => b.classList.toggle('active', b.textContent.trim().toLowerCase()===map[key]));
+  document.getElementById('projTitle').textContent = PROJ_CFG[key].label;
+  if(chart2){ chart2.data = mkC2(BASE,key); chart2.update('active'); }
 }
-
-// ═══════════ CAPITAL CONTROL ══════════════════════════════════════════════
-const inp=document.getElementById('capitalInput');
-const sldr=document.getElementById('capitalSlider');
 
 function setCapital(v){
-  v=Math.max(1000,Math.min(5000000,Math.round(v)));
-  inp.value=v;
-  sldr.value=Math.min(v,500000);
-  const pct=Math.min((v/500000)*100,100);
-  sldr.style.background=`linear-gradient(to right,#D4AF37 0%,#D4AF37 ${pct}%,#1E2A3B ${pct}%,#1E2A3B 100%)`;
+  v = Math.max(1000, Math.min(5000000, Math.round(v)));
+  document.getElementById('capitalInput').value = v;
+  const sldr = document.getElementById('capitalSlider');
+  sldr.value = Math.min(v,500000);
+  const pct = Math.min((v/500000)*100,100);
+  sldr.style.background = `linear-gradient(to right,#D4AF37 0%,#D4AF37 ${pct}%,#1E2A3B ${pct}%,#1E2A3B 100%)`;
   document.querySelectorAll('.preset-btn').forEach((b,i)=>b.classList.toggle('active',PRESETS[i]===v));
-  BASE=v;
-  updateKPIs(v); updateTable(v);
-  chart1.data=mkC1(v); chart1.update('active');
-  chart2.data=mkC2(v,SCENARIO); chart2.update('active');
+  BASE = v;
+  if(chartsInited){
+    updateKPIs(v); updateTable(v);
+    chart1.data = mkC1(v); chart1.update('active');
+    chart2.data = mkC2(v,SCENARIO); chart2.update('active');
+  }
 }
 
-inp.addEventListener('input',()=>{const v=parseInt(inp.value)||25000;if(v>=1000)setCapital(v)});
-sldr.addEventListener('input',()=>setCapital(parseInt(sldr.value)));
-
-// INIT
-setCapital(25000);
+document.getElementById('capitalInput').addEventListener('input', () => { const v=parseInt(document.getElementById('capitalInput').value)||25000; if(v>=1000)setCapital(v); });
+document.getElementById('capitalSlider').addEventListener('input', () => setCapital(parseInt(document.getElementById('capitalSlider').value)));
 </script>
 </body>
 </html>
